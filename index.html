@@ -3511,9 +3511,94 @@
       dateInput.value = new Date().toISOString().split('T')[0];
     }
 
-    // Dismiss Splash Screen (1.5s auto or tap)
+    // ==================== APP DATA & AUDIO SYNTHESIS PRELOADER ====================
+    let isAppPreloaded = false;
+    let cachedTtsVoices = [];
+
+    // Pre-warm SpeechSynthesis engine & cache mobile voice list early
+    function prewarmTtsVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const v = window.speechSynthesis.getVoices();
+        if (Array.isArray(v) && v.length > 0) {
+          cachedTtsVoices = v;
+        }
+        if ('onvoiceschanged' in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = () => {
+            try {
+              const fresh = window.speechSynthesis.getVoices();
+              if (Array.isArray(fresh) && fresh.length > 0) {
+                cachedTtsVoices = fresh;
+              }
+            } catch (_) {}
+          };
+        }
+      } catch (_) {}
+    }
+
+    // Proactively unlock mobile audio context on very first user interaction
+    function setupMobileAudioUnlock() {
+      const unlock = () => {
+        try {
+          if ('speechSynthesis' in window) {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+            prewarmTtsVoices();
+          }
+        } catch (_) {}
+        window.removeEventListener('touchstart', unlock);
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('click', unlock);
+      };
+      window.addEventListener('touchstart', unlock, { passive: true, once: true });
+      window.addEventListener('pointerdown', unlock, { passive: true, once: true });
+      window.addEventListener('click', unlock, { passive: true, once: true });
+    }
+
+    // Preload all app data, caseload metrics, clinician profile, and TTS voices during splash
+    function preloadAllAppData() {
+      if (isAppPreloaded) return;
+      isAppPreloaded = true;
+
+      // 1. Preload and render therapist profile
+      try {
+        if (typeof updateTherapistProfileDisplay === 'function') {
+          updateTherapistProfileDisplay();
+        }
+      } catch (e) {
+        console.warn('Profile preload note:', e);
+      }
+
+      // 2. Preload caseload figures, avg accuracy & trajectory
+      try {
+        if (typeof updateHomeMetrics === 'function') {
+          updateHomeMetrics();
+        }
+      } catch (e) {
+        console.warn('Home metrics preload note:', e);
+      }
+
+      // 3. Prewarm TTS voices for instant playback
+      prewarmTtsVoices();
+      setupMobileAudioUnlock();
+
+      // 4. If opened with parent portal hash, initialize portal directly
+      try {
+        if (typeof checkParentPortalFromUrl === 'function') {
+          const isPortal = checkParentPortalFromUrl();
+          if (isPortal) {
+            dismissSplash();
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Dismiss Splash Screen (smooth fade out once data is preloaded)
     let splashTimeout = null;
     function dismissSplash() {
+      preloadAllAppData();
       const splash = document.getElementById('screen-splash');
       if (splash) {
         splash.style.opacity = '0';
@@ -3522,7 +3607,10 @@
         }, 250);
       }
     }
-    splashTimeout = setTimeout(dismissSplash, 1500);
+
+    // Eagerly initiate data preload immediately during splash
+    preloadAllAppData();
+    splashTimeout = setTimeout(dismissSplash, 1400);
 
     function replaySplash() {
       const splash = document.getElementById('screen-splash');
@@ -10900,7 +10988,13 @@ Rules:
 
     // Helper: Select reliable voice avoiding Urdu engine on Latin script text
     function getTTSVoiceAndLang(lang) {
-      const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+      if (!('speechSynthesis' in window)) return { voice: null, lang: 'en-US' };
+
+      let voices = (cachedTtsVoices && cachedTtsVoices.length > 0)
+        ? cachedTtsVoices
+        : (window.speechSynthesis.getVoices() || []);
+      if (voices.length > 0) cachedTtsVoices = voices;
+
       let selectedVoice = null;
       let selectedLang = 'en-US';
 
@@ -10915,20 +11009,21 @@ Rules:
             || voices.find(v => v.lang && v.lang.startsWith('en'))
             || null;
           selectedVoice = latinVoice;
-          selectedLang = latinVoice ? (latinVoice.lang || 'en-US') : 'en-US';
+          selectedLang = latinVoice ? (latinVoice.lang || 'en-IN') : 'en-IN';
         }
       } else if (lang === 'ur-roman') {
         // CRITICAL FIX: Roman Urdu text is written in Latin characters ("Assalam-o-Alaikum...", "Ghar pe mashq...").
-        // Check for local Indian English voice first, or robust standard English voices (en-US / en-GB / default)
+        // Select Indian English (en-IN) first, or robust standard English voices (en-GB / en-US).
+        // Native Arabic-script Urdu voices (ur-PK) will NOT read Latin text and stay silent!
         const localIndian = voices.find(v => (v.lang === 'en-IN' || (v.name && v.name.toLowerCase().includes('india'))) && v.localService);
         const anyIndian = voices.find(v => v.lang === 'en-IN' || (v.name && v.name.toLowerCase().includes('india')));
-        const standardEn = voices.find(v => v.lang === 'en-US' || v.lang === 'en_US')
-          || voices.find(v => v.lang === 'en-GB' || v.lang === 'en_GB')
+        const standardEn = voices.find(v => v.lang === 'en-GB' || v.lang === 'en_GB')
+          || voices.find(v => v.lang === 'en-US' || v.lang === 'en_US')
           || voices.find(v => v.lang && v.lang.startsWith('en'))
           || null;
         const latinVoice = localIndian || anyIndian || standardEn;
         selectedVoice = latinVoice;
-        selectedLang = latinVoice ? (latinVoice.lang || 'en-US') : 'en-US';
+        selectedLang = latinVoice ? (latinVoice.lang || 'en-IN') : 'en-IN';
       } else {
         const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en_US')
           || voices.find(v => v.lang === 'en-GB' || v.lang === 'en_GB')
@@ -10949,13 +11044,15 @@ Rules:
       stopTtsHeartbeat();
       ttsHeartbeatTimer = setInterval(() => {
         if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-          if (window.speechSynthesis.paused) {
-            try { window.speechSynthesis.resume(); } catch (_) {}
-          }
+          try {
+            // Standard Chromium reset: pause & immediate resume keeps the 15-second speech queue alive
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          } catch (_) {}
         } else {
           stopTtsHeartbeat();
         }
-      }, 3500);
+      }, 4500);
     }
 
     function stopTtsHeartbeat() {
@@ -10965,7 +11062,7 @@ Rules:
       }
     }
 
-    // Mobile-optimized synchronous speech trigger
+    // Mobile-optimized synchronous speech trigger with cancel-collision protection
     function speakUtteranceSafely(utter) {
       if (!('speechSynthesis' in window) || !utter) return;
 
@@ -11019,11 +11116,23 @@ Rules:
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
+
+        // Critical Chromium mobile fix: If active speech exists, cancel it cleanly and wait 40ms
+        // so the background Android TTS service finishes cancellation without dropping the new utterance!
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
           window.speechSynthesis.cancel();
+          setTimeout(() => {
+            try {
+              if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+              window.speechSynthesis.speak(utter);
+            } catch (err) {
+              console.warn('TTS speak delayed error:', err);
+            }
+          }, 40);
+        } else {
+          // If idle, speak immediately to retain the mobile user-gesture touch token
+          window.speechSynthesis.speak(utter);
         }
-        // Direct synchronous speak preserves mobile user-gesture token
-        window.speechSynthesis.speak(utter);
       } catch (e) {
         console.warn('Speech synthesis direct speak error:', e);
       }
@@ -11169,10 +11278,12 @@ Rules:
         alert('Text-to-Speech audio is not supported in this browser.');
         return;
       }
-      // Stop full narrations so words don't talk over each other
-      stopAllTTS();
-      if (typeof stopPortalAudioTTS === 'function') {
-        stopPortalAudioTTS();
+      // Stop full narrations only if active so we avoid spurious cancels
+      if (currentTtsPlaying || portalCurrentTtsPlaying) {
+        stopAllTTS();
+        if (typeof stopPortalAudioTTS === 'function') {
+          stopPortalAudioTTS();
+        }
       }
 
       if (btnEl) {
@@ -11186,7 +11297,10 @@ Rules:
       }
 
       let cleanWord = String(word).trim();
-      const voices = window.speechSynthesis.getVoices() || [];
+      const voices = (cachedTtsVoices && cachedTtsVoices.length > 0)
+        ? cachedTtsVoices
+        : (window.speechSynthesis.getVoices() || []);
+      if (voices.length > 0) cachedTtsVoices = voices;
       const hasUrduScript = /[\u0600-\u06FF]/.test(cleanWord);
       let selectedVoice = null;
       let selectedLang = 'en-US';
@@ -12393,7 +12507,9 @@ Rules:
         stopPortalAudioTTS();
         return;
       }
-      stopPortalAudioTTS();
+      if (portalCurrentTtsPlaying) {
+        stopPortalAudioTTS();
+      }
       portalCurrentTtsLoading = 'guide';
       updatePortalTtsButtonStates();
 
@@ -12474,7 +12590,9 @@ Rules:
         stopPortalAudioTTS();
         return;
       }
-      stopPortalAudioTTS();
+      if (portalCurrentTtsPlaying) {
+        stopPortalAudioTTS();
+      }
       portalCurrentTtsLoading = 'home';
       updatePortalTtsButtonStates();
 
@@ -12578,6 +12696,7 @@ Rules:
             const bNav = document.getElementById('bottom-nav');
             if (bNav) bNav.classList.add('hidden');
             renderParentPortal(data);
+            prewarmTtsVoices();
             return true;
           }
         }
