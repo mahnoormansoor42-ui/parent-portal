@@ -1895,32 +1895,20 @@
             <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-lg pointer-events-none"></div>
           </div>
 
-          <!-- Controls Bar: Language Selector & Audio Narration Buttons -->
-          <div class="bg-white border border-slate-200/90 rounded-xl p-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-            <!-- Language Switcher -->
-            <div class="flex items-center space-x-1.5">
+          <!-- Controls Bar: Clean Language Selector (English & Urdu for Parents) -->
+          <div class="bg-white border border-slate-200/90 rounded-xl p-2.5 shadow-2xs flex items-center justify-between gap-2">
+            <!-- Language Switcher: Urdu & English only for shared link -->
+            <div class="flex items-center space-x-2">
               <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
                 <i class="fa-solid fa-language text-indigo-600"></i>
                 <span>Language:</span>
               </span>
               <div class="flex bg-slate-100 p-0.5 rounded-lg text-[10px]">
-                <button id="portal-lang-ur-roman" onclick="switchPortalLanguage('ur-roman')" class="px-2 py-1 rounded font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Roman Urdu</button>
-                <button id="portal-lang-en" onclick="switchPortalLanguage('en')" class="px-2 py-1 rounded font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">English</button>
-                <button id="portal-lang-ur" onclick="switchPortalLanguage('ur')" class="px-2.5 py-1 rounded font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">اردو</button>
+                <button id="portal-lang-en" onclick="switchPortalLanguage('en')" class="px-3 py-1 rounded-md font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">English</button>
+                <button id="portal-lang-ur" onclick="switchPortalLanguage('ur')" class="px-3 py-1 rounded-md font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">اردو</button>
               </div>
             </div>
-
-            <!-- Prominent Audio Playback Buttons: Guide + Home Card -->
-            <div class="flex items-center gap-1.5">
-              <button id="btn-audio-portal" onclick="togglePortalAudioTTS()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition active:scale-95 shadow-xs cursor-pointer" title="Listen to Parent Therapy Guide narration">
-                <i id="icon-audio-portal" class="fa-solid fa-volume-high text-xs"></i>
-                <span id="text-audio-portal" class="whitespace-nowrap">Play Guide</span>
-              </button>
-              <button id="btn-audio-portal-home-top" onclick="togglePortalHomeAudioTTS()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition active:scale-95 shadow-xs cursor-pointer" title="Listen to complete Home Practice Card narration">
-                <i id="icon-audio-portal-home-top" class="fa-solid fa-house-chimney text-xs"></i>
-                <span id="text-audio-portal-home-top" class="whitespace-nowrap">Play Home Card</span>
-              </button>
-            </div>
+            <span class="text-[10.5px] font-semibold text-slate-400 hidden sm:inline">Tap audio to listen</span>
           </div>
 
           <!-- SECTION 1: PARENT GUIDE CARD (Exact WhatsApp Design from App) -->
@@ -1930,8 +1918,9 @@
                 <i class="fa-solid fa-comment-dots text-indigo-600"></i>
                 <span>Part 1: Parent Therapy Guide</span>
               </span>
-              <button id="btn-audio-portal-guide-inline" onclick="togglePortalAudioTTS()" class="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold px-2 py-0.5 rounded-md border border-indigo-200 flex items-center space-x-1 transition active:scale-95 cursor-pointer shadow-2xs">
-                <i id="icon-audio-portal-guide-inline" class="fa-solid fa-volume-high text-indigo-600 text-[10px]"></i>
+              <!-- Single Play Guide Button right at top of Guide Card -->
+              <button id="btn-audio-portal-guide-inline" onclick="togglePortalAudioTTS()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition active:scale-95 cursor-pointer shadow-xs" title="Listen to Parent Therapy Guide narration">
+                <i id="icon-audio-portal-guide-inline" class="fa-solid fa-volume-high text-xs"></i>
                 <span id="text-audio-portal-guide-inline">Play Guide</span>
               </button>
             </div>
@@ -1951,18 +1940,20 @@
 
           <!-- SECTION 2: HOME PRACTICE CARD WITH FLASHCARDS (Exact Teal Design from App) -->
           <div class="space-y-1.5">
+            <!-- Toolbar directly above Home Card: Exactly One Play Home Card + One Print Card -->
             <div class="flex items-center justify-between px-1">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
                 <i class="fa-solid fa-house-chimney text-indigo-600"></i>
                 <span>Part 2: Home Practice & Flashcards</span>
               </span>
-              <div class="flex items-center gap-1.5">
-                <button id="btn-audio-portal-home" onclick="togglePortalHomeAudioTTS()" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded-md border border-emerald-300 flex items-center space-x-1 transition active:scale-95 cursor-pointer shadow-2xs" title="Listen to complete Home Practice Card">
-                  <i id="icon-audio-portal-home" class="fa-solid fa-volume-high text-emerald-700 text-[10px]"></i>
-                  <span id="text-audio-portal-home">Play Complete Card</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-audio-portal-home" onclick="togglePortalHomeAudioTTS()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition active:scale-95 cursor-pointer shadow-xs" title="Listen to complete Home Practice Card narration">
+                  <i id="icon-audio-portal-home" class="fa-solid fa-volume-high text-xs"></i>
+                  <span id="text-audio-portal-home">Play Home Card</span>
                 </button>
-                <button onclick="printPortalCard()" class="text-[10px] text-indigo-700 font-bold hover:underline flex items-center gap-1 cursor-pointer">
-                  <i class="fa-solid fa-print"></i> Print Card
+                <button onclick="printPortalCard()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition active:scale-95 cursor-pointer shadow-2xs" title="Print or save PDF of Home Practice Card">
+                  <i class="fa-solid fa-print text-indigo-600 text-xs"></i>
+                  <span>Print Card</span>
                 </button>
               </div>
             </div>
@@ -1977,18 +1968,6 @@
                 <span id="portal-card-date" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
                   14 Oct 2026
                 </span>
-              </div>
-
-              <!-- Action Toolbar for Home Card: Play Complete Card | Print -->
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btn-audio-portal-home-inner" onclick="togglePortalHomeAudioTTS()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg py-1.5 px-2 text-[11px] font-bold flex items-center justify-center space-x-1.5 transition active:scale-95 shadow-2xs cursor-pointer">
-                  <i id="icon-audio-portal-home-inner" class="fa-solid fa-volume-high text-emerald-700 text-[10px]"></i>
-                  <span id="text-audio-portal-home-inner">Play Complete Home Card</span>
-                </button>
-                <button onclick="printPortalCard()" class="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg py-1.5 px-2 text-[11px] font-bold flex items-center justify-center space-x-1.5 transition active:scale-95 shadow-2xs cursor-pointer">
-                  <i class="fa-solid fa-print text-slate-600 text-[10px]"></i>
-                  <span>Print Card</span>
-                </button>
               </div>
 
               <div>
@@ -2029,19 +2008,9 @@
             </div>
           </div>
 
-          <!-- Bottom Footer & Quick Actions -->
-          <div class="text-center pt-2 pb-4 space-y-2">
-            <div class="flex flex-wrap items-center justify-center gap-2.5">
-              <button onclick="printPortalCard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-lg border border-slate-300 transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs">
-                <i class="fa-solid fa-print text-slate-500"></i>
-                <span>Print Home Card</span>
-              </button>
-              <button id="btn-audio-portal-footer-home" onclick="togglePortalHomeAudioTTS()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold px-3.5 py-2 rounded-lg border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs">
-                <i id="icon-audio-portal-footer-home" class="fa-solid fa-volume-high text-indigo-600"></i>
-                <span id="text-audio-portal-footer-home">Listen Audio</span>
-              </button>
-            </div>
-            <p id="portal-footer-text" class="text-[10.5px] text-slate-400">
+          <!-- Bottom Footer -->
+          <div class="text-center pt-3 pb-4">
+            <p id="portal-footer-text" class="text-[11px] text-slate-400 font-medium">
               QuickFlow SLP • Confidential Pediatric Speech-Language Pathology Care
             </p>
           </div>
@@ -11614,11 +11583,54 @@ Rules:
       const name = (rawName && rawName !== 'Client') ? rawName.trim().replace(/\b\w/g, c => c.toUpperCase()) : 'Client';
       const date = sess.date || currentSessionData.date || (portalSessionData && portalSessionData.date) || new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
       const target = sess.target || currentSessionData.target || (portalSessionData && portalSessionData.target) || 'Speech & Language Carryover Intervention';
-      const home = sess.home || currentSessionData.home || (portalSessionData && portalSessionData.home) || 'Practice target words 3 times daily during natural play and mealtime routines.';
+      const rawHome = sess.home || currentSessionData.home || (portalSessionData && portalSessionData.home) || '';
       const therapistProfile = (typeof getTherapistProfile === 'function') ? getTherapistProfile() : { name: 'Attending SLP', clinic: 'Center for Human Voice & Communication', title: 'Senior Pediatric SLP' };
       const therapistName = sess.therapistName || therapistProfile.name || 'Attending SLP';
       const therapistTitle = therapistProfile.title || 'Speech-Language Pathologist';
       const clinicName = therapistProfile.clinic || 'Speech Therapy & Communication Clinic';
+
+      // Detect active language from portal, session, or default to Urdu in portal
+      const activeLang = (isPortal && portalSessionData && portalSessionData.lang)
+        ? portalSessionData.lang
+        : (sess.lang || (portalSessionData && portalSessionData.lang) || currentSessionData.lang || (isPortal ? 'ur' : 'ur-roman'));
+
+      const isWordList = typeof isTargetWordList === 'function'
+        ? isTargetWordList(rawHome)
+        : (!rawHome || !/\b(times\s+a\s+day|daily|routine|bedtime|martaba|waqt)\b/i.test(rawHome));
+
+      let displayHome = '';
+      let displayTip = '';
+      let badgeText = '🏠 Parent Home Activity';
+      let routineTitle = '⏰ When to Practice:';
+      let tipTitle = '💡 Gentle Parent Tip:';
+      let isRtl = false;
+
+      if (activeLang === 'ur') {
+        isRtl = true;
+        badgeText = '🏠 والدین کے لیے گھریلو سرگرمی';
+        routineTitle = '⏰ کب کرنی ہے؟ (When to Practice):';
+        tipTitle = '💡 رہنمائی (Parent Practice Tip):';
+        displayHome = (!isWordList && rawHome)
+          ? (typeof convertWebHomeToUrduSpoken === 'function' ? convertWebHomeToUrduSpoken(rawHome, target) : rawHome)
+          : "دن میں ۲ مرتبہ روزمرہ کے معمولات میں دہرائی";
+        displayTip = `اگر ${name} بولتے وقت غلطی کرے تو ڈانٹنے کے بجائے پیار سے صحیح لفظ بول کر سنائیں تاکہ وہ سن کر دہرائے۔`;
+      } else if (activeLang === 'ur-roman') {
+        badgeText = '🏠 GHAR PE PRACTICE ACTIVITY';
+        routineTitle = '⏰ Kab karni hai? (When to Practice):';
+        tipTitle = '💡 Clinician Tip:';
+        displayHome = (!isWordList && rawHome)
+          ? rawHome
+          : "Din mein 3 martaba rozmarrah ke mamoolat mein";
+        displayTip = `Agar ${name} ghalat boley tou gussa nahi karna, bas pyaar se muskura kar theek lafz bol kar sunayein taake wo copy kar sakay.`;
+      } else {
+        badgeText = '🏠 Parent Home Activity';
+        routineTitle = '⏰ When to Practice:';
+        tipTitle = '💡 Gentle Parent Tip:';
+        displayHome = (!isWordList && rawHome)
+          ? rawHome
+          : "Three times a day during natural daily routines";
+        displayTip = `If ${name} makes a mistake, don't worry or correct harshly—just model the correct sound with a warm smile and repeat together so they can naturally copy you!`;
+      }
 
       // 2. Extract flashcards cleanly
       let cards = [];
@@ -12082,7 +12094,7 @@ Rules:
 
     <!-- Activity Badge & Date -->
     <div class="activity-badge-bar">
-      <span class="activity-badge">🏠 Parent Home Activity</span>
+      <span class="activity-badge">${badgeText}</span>
       <span class="date-badge">${date}</span>
     </div>
 
@@ -12108,17 +12120,17 @@ Rules:
     <!-- When to Practice -->
     <div class="routine-box">
       <div class="routine-title">
-        <span>⏰ When to Practice:</span>
+        <span>${routineTitle}</span>
       </div>
-      <div class="routine-text">${home}</div>
+      <div class="routine-text" style="${isRtl ? 'direction: rtl; text-align: right; font-family: Segoe UI, Tahoma, sans-serif; font-size: 13px;' : ''}">${displayHome}</div>
     </div>
 
     <!-- Gentle Coaching Tip -->
     <div class="coaching-box">
       <div class="coaching-title">
-        <span>💡 Gentle Parent Tip:</span>
+        <span>${tipTitle}</span>
       </div>
-      <div class="coaching-text">If ${name} makes a mistake, don't worry or correct harshly—just model the correct sound with a warm smile and repeat together so they can naturally copy you!</div>
+      <div class="coaching-text" style="${isRtl ? 'direction: rtl; text-align: right; font-family: Segoe UI, Tahoma, sans-serif; font-size: 12.5px; line-height: 1.6;' : ''}">${displayTip}</div>
     </div>
 
     <!-- Footer -->
@@ -12184,7 +12196,7 @@ Rules:
         s: score || '8/10',
         h: home || '',
         x: next || '',
-        l: lang || 'ur',
+        l: (lang === 'ur-roman' ? 'ur' : (lang || 'ur')),
         th: clinicianName,
         c: detectedCards
       };
@@ -12253,7 +12265,7 @@ Rules:
         score: data.s || '8/10',
         home: data.h || '',
         next: data.x || '',
-        lang: data.l || 'ur',
+        lang: (data.l === 'ur-roman' ? 'ur' : (data.l || 'ur')),
         therapistName: data.th || ((typeof getTherapistProfile === 'function') ? getTherapistProfile().name : 'Attending SLP'),
         flashcards: (Array.isArray(data.c) && data.c.length > 0)
           ? data.c.map(c => {
@@ -12402,16 +12414,17 @@ Rules:
 
     function switchPortalLanguage(lang) {
       if (!portalSessionData) return;
-      portalSessionData.lang = lang;
+      const targetLang = (lang === 'ur-roman') ? 'ur' : (lang || 'ur');
+      portalSessionData.lang = targetLang;
 
-      // Update pills
-      ['ur-roman', 'en', 'ur'].forEach(l => {
+      // Update pills (English and Urdu only for parents)
+      ['en', 'ur'].forEach(l => {
         const btn = document.getElementById(`portal-lang-${l}`);
         if (btn) {
-          if (l === lang) {
-            btn.className = 'px-2.5 py-1 rounded font-bold bg-white text-indigo-700 shadow-2xs';
+          if (l === targetLang) {
+            btn.className = 'px-3 py-1 rounded-md font-bold bg-white text-indigo-700 shadow-2xs';
           } else {
-            btn.className = 'px-2 py-1 rounded text-slate-600 hover:text-slate-900';
+            btn.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900';
           }
         }
       });
@@ -12426,12 +12439,12 @@ Rules:
           true,
           portalSessionData.home,
           portalSessionData.next,
-          lang
+          targetLang
         );
       }
 
-      // Update Flashcard button labels in portal
-      const speakBtnLabel = lang === 'ur' ? 'سن کر دہرائیں' : (lang === 'en' ? 'Listen & Model' : 'Bol kar sunayein');
+      // Update Flashcard button labels in portal (Urdu & English only)
+      const speakBtnLabel = targetLang === 'ur' ? 'سن کر دہرائیں' : 'Listen & Model';
       document.querySelectorAll('#portal-picture-flashcards-grid .btn-pronounce span').forEach(el => {
         el.innerText = speakBtnLabel;
       });
@@ -12441,7 +12454,7 @@ Rules:
       const tipEl = document.getElementById('portal-card-tip');
       const isWordList = isTargetWordList(portalSessionData.home);
 
-      if (lang === 'ur') {
+      if (targetLang === 'ur') {
         if (routineEl) {
           routineEl.innerText = (!isWordList && portalSessionData.home)
             ? convertWebHomeToUrduSpoken(portalSessionData.home, portalSessionData.target)
@@ -12449,13 +12462,6 @@ Rules:
         }
         if (tipEl) {
           tipEl.innerText = `اگر ${portalSessionData.name} بولتے وقت غلطی کرے تو ڈانٹنے کے بجائے پیار سے صحیح لفظ بول کر سنائیں تاکہ وہ سن کر دہرائے۔`;
-        }
-      } else if (lang === 'ur-roman') {
-        if (routineEl) {
-          routineEl.innerText = (!isWordList && portalSessionData.home) ? portalSessionData.home : "Three times a day during natural daily routines";
-        }
-        if (tipEl) {
-          tipEl.innerText = `Agar ${portalSessionData.name} ghalat boley tou gussa nahi karna, bas pyaar se muskura kar theek lafz bol kar sunayein taake wo copy kar sakay.`;
         }
       } else {
         if (routineEl) {
@@ -12474,11 +12480,9 @@ Rules:
       const isPlayingGuide = portalCurrentTtsPlaying === 'guide';
       const isPlayingHome = portalCurrentTtsPlaying === 'home';
 
-      // Guide Buttons
+      // Guide Button: single button at top of guide card
       const guideBtns = [
-        { text: 'text-audio-portal', icon: 'icon-audio-portal', playText: 'Play Guide', stopText: 'Stop Audio' },
-        { text: 'text-audio-portal-guide-inline', icon: 'icon-audio-portal-guide-inline', playText: 'Play Guide', stopText: 'Stop' },
-        { text: 'text-audio-portal-footer-guide', icon: 'icon-audio-portal-footer-guide', playText: 'Listen Parent Guide', stopText: 'Stop Guide' }
+        { text: 'text-audio-portal-guide-inline', icon: 'icon-audio-portal-guide-inline', playText: 'Play Guide', stopText: 'Stop' }
       ];
       guideBtns.forEach(b => {
         const el = document.getElementById(b.text);
@@ -12487,18 +12491,15 @@ Rules:
         if (ic) ic.className = isPlayingGuide ? 'fa-solid fa-stop text-rose-300' : 'fa-solid fa-volume-high text-xs';
       });
 
-      // Home Card Buttons
+      // Home Card Button: single button above home card
       const homeBtns = [
-        { text: 'text-audio-portal-home-top', icon: 'icon-audio-portal-home-top', playText: 'Play Home Card', stopText: 'Stop Audio' },
-        { text: 'text-audio-portal-home', icon: 'icon-audio-portal-home', playText: 'Play Complete Card', stopText: 'Stop Card' },
-        { text: 'text-audio-portal-home-inner', icon: 'icon-audio-portal-home-inner', playText: 'Play Complete Home Card', stopText: 'Stop Audio' },
-        { text: 'text-audio-portal-footer-home', icon: 'icon-audio-portal-footer-home', playText: 'Listen Home Card', stopText: 'Stop Home Card' }
+        { text: 'text-audio-portal-home', icon: 'icon-audio-portal-home', playText: 'Play Home Card', stopText: 'Stop Card' }
       ];
       homeBtns.forEach(b => {
         const el = document.getElementById(b.text);
         const ic = document.getElementById(b.icon);
         if (el) el.innerText = isPlayingHome ? b.stopText : b.playText;
-        if (ic) ic.className = isPlayingHome ? 'fa-solid fa-stop text-rose-400' : 'fa-solid fa-volume-high text-xs';
+        if (ic) ic.className = isPlayingHome ? 'fa-solid fa-stop text-rose-300' : 'fa-solid fa-volume-high text-xs';
       });
     }
 
@@ -12529,7 +12530,7 @@ Rules:
       } catch (_) {}
 
       const sess = portalSessionData || currentSessionData || {};
-      const activeLang = sess.lang || 'ur-roman';
+      const activeLang = (sess.lang === 'ur-roman') ? 'ur' : (sess.lang || 'ur');
       const lang = activeLang;
       const name = sess.name || 'Client';
       const target = sess.target || '';
@@ -12615,7 +12616,7 @@ Rules:
       const name = sess.name || 'Client';
       const target = sess.target || '';
       const home = sess.home || '';
-      const activeLang = sess.lang || 'ur-roman';
+      const activeLang = (sess.lang === 'ur-roman') ? 'ur' : (sess.lang || 'ur');
       const flashcards = sess.flashcards || [];
 
       const detectedCards = (Array.isArray(flashcards) && flashcards.length > 0)
@@ -12717,7 +12718,9 @@ Rules:
     let currentReportAcousticData = null;
 
     function getAcousticProofDetails(targetGoal, diagnosis) {
-      const text = ((targetGoal || '') + ' ' + (diagnosis || '')).toLowerCase();
+      const rawTarget = (targetGoal || '').trim();
+      const rawDiag = (diagnosis || '').trim();
+      const text = (rawTarget + ' ' + rawDiag).toLowerCase();
 
       // 1. Try to extract words inside parentheses or after colon
       let extractedWords = [];
@@ -12732,6 +12735,7 @@ Rules:
       // Check /dr/ blend or drum
       if (text.includes('drum') || extractedWords.some(w => w.toLowerCase() === 'drum')) {
         return {
+          targetType: 'word',
           targetWord: 'Drum',
           baselineAttempt: '"dum"',
           baselineErrorType: '(Cluster Reduction / omitted r)',
@@ -12749,6 +12753,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[hH]/, '').toLowerCase() || 'ouse';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Initial /h/ omission / substituted)',
@@ -12766,6 +12771,7 @@ Rules:
         const baselineWord = cleanWord.toLowerCase() === 'juice' ? 'doose' : (cleanWord.replace(/^[jJ]/, 'd').toLowerCase() || 'dam');
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Fronting / Substituted)',
@@ -12783,6 +12789,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[kKcC]/, 't').toLowerCase() || 'tootie';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Fronting / t for k substitution)',
@@ -12800,6 +12807,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[gG]/, 'd').toLowerCase() || 'dame';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Fronting / d for g substitution)',
@@ -12817,6 +12825,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[sS]/, 'th').toLowerCase() || 'thun';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Interdental lisp / substitution)',
@@ -12834,6 +12843,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[rR]/, 'w').toLowerCase() || 'wed';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Gliding / w for r substitution)',
@@ -12851,6 +12861,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[lL]/, 'w').toLowerCase() || 'wemon';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Gliding / w for l substitution)',
@@ -12868,6 +12879,7 @@ Rules:
         const baselineWord = cleanWord.replace(/^[fF]/, 'p').toLowerCase() || 'pish';
         const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
         return {
+          targetType: 'word',
           targetWord: properWord,
           baselineAttempt: `"${baselineWord}"`,
           baselineErrorType: '(Stopping / p for f substitution)',
@@ -12877,36 +12889,176 @@ Rules:
           masteredAudioText: `${cleanWord.toLowerCase()}! ... ${cleanWord.toLowerCase()}!`
         };
       }
+      // ==================== UNIVERSAL CLINICAL ENGINE ====================
+      // Handles ANY Custom Target Word, Phrase, Carrier Sentence, Story or Fluency Goal
+      const effectiveTarget = extractedWords[0] || rawTarget || 'Speech Target';
+      const cleanTarget = effectiveTarget.replace(/["']/g, '').trim();
+      const wordsInTarget = cleanTarget.split(/\s+/).filter(w => w.length > 0);
 
-      // Generic word extraction if present
-      if (extractedWords.length > 0) {
-        const cleanWord = extractedWords[0].replace(/[^a-zA-Z]/g, '');
-        if (cleanWord.length > 1) {
-          const baselineWord = cleanWord.slice(1).toLowerCase() || cleanWord.toLowerCase();
-          const properWord = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1).toLowerCase();
-          return {
-            targetWord: properWord,
-            baselineAttempt: `"${baselineWord}"`,
-            baselineErrorType: '(Initial sound distortion / omission)',
-            masteredAttempt: `"${cleanWord.toLowerCase()}"`,
-            masteredNote: '(Accurate & Crisp!)',
-            baselineAudioText: `${baselineWord} ... ${baselineWord}`,
-            masteredAudioText: `${cleanWord.toLowerCase()}! ... ${cleanWord.toLowerCase()}!`
-          };
-        }
+      // Check if it's a general clinical label
+      const lowerClean = cleanTarget.toLowerCase();
+      if (lowerClean.includes('speech & language') || lowerClean.includes('speech therapy') || lowerClean.includes('intervention') || lowerClean === 'speech target') {
+        return {
+          targetType: 'narrative',
+          targetWord: cleanTarget || 'Speech & Language Target',
+          baselineAttempt: '"Emerging / Prompted"',
+          baselineErrorType: '(Requires clinician-cued drills)',
+          masteredAttempt: `"${cleanTarget || 'Target Mastered'}"`,
+          masteredNote: '(Autonomous Functional Communication!)',
+          baselineAudioText: 'practice ... practice',
+          masteredAudioText: `${cleanTarget || 'Great job'}! ... Well done!`
+        };
       }
 
-      // Generic fallback for any target sound
-      const fallbackTarget = cleanWord || 'Speech Target';
+      // Case A: Full Sentence or Long Carrier Phrase (4+ words or contains sentence punctuation)
+      if (wordsInTarget.length >= 4 || /[.!?]/.test(cleanTarget)) {
+        const keyWords = wordsInTarget.slice(-2).join(' ');
+        return {
+          targetType: 'sentence',
+          targetWord: cleanTarget,
+          baselineAttempt: `"${keyWords}" (telegraphic)`,
+          baselineErrorType: '(Carrier phrase omitted / emerging)',
+          masteredAttempt: `"${cleanTarget}"`,
+          masteredNote: '(Full Spontaneous Sentence!)',
+          baselineAudioText: `${keyWords} ... ${keyWords}`,
+          masteredAudioText: `${cleanTarget}! ... ${cleanTarget}!`
+        };
+      }
+
+      // Case B: 2-3 Word Functional Phrase (e.g. "want water", "big ball", "go home")
+      if (wordsInTarget.length >= 2) {
+        const singleWord = wordsInTarget[wordsInTarget.length - 1];
+        return {
+          targetType: 'phrase',
+          targetWord: cleanTarget,
+          baselineAttempt: `"${singleWord}" (single word)`,
+          baselineErrorType: '(Omitted initial carrier word)',
+          masteredAttempt: `"${cleanTarget}"`,
+          masteredNote: '(Fluent Multi-Word Phrase!)',
+          baselineAudioText: `${singleWord} ... ${singleWord}`,
+          masteredAudioText: `${cleanTarget}! ... ${cleanTarget}!`
+        };
+      }
+
+      // Case C: Single Custom Target Word (e.g. "balloon", "tiger", "water", "apple")
+      if (wordsInTarget.length === 1 && wordsInTarget[0].length > 1) {
+        const single = wordsInTarget[0];
+        const lower = single.toLowerCase();
+        let baseAttempt = lower;
+        let errType = '(Phonetic approximation)';
+
+        if (/^[ck]/.test(lower)) {
+          baseAttempt = 't' + lower.slice(1);
+          errType = '(Fronting / t for k substitution)';
+        } else if (/^g/.test(lower)) {
+          baseAttempt = 'd' + lower.slice(1);
+          errType = '(Fronting / d for g substitution)';
+        } else if (/^(sn|sp|st|sk|sm|sl|sw|pl|bl|cl|fl|gl|tr|dr|cr|br|fr|gr)/.test(lower)) {
+          baseAttempt = lower.replace(/^(sn|sp|st|sk|sm|sl|sw|pl|bl|cl|fl|gl|tr|dr|cr|br|fr|gr)/, m => m[0]);
+          errType = '(Cluster Reduction)';
+        } else if (/^[szfv]/.test(lower)) {
+          baseAttempt = (lower[0] === 's' || lower[0] === 'z') ? 't' + lower.slice(1) : 'p' + lower.slice(1);
+          errType = '(Stopping of fricative)';
+        } else if (/^[rl]/.test(lower)) {
+          baseAttempt = 'w' + lower.slice(1);
+          errType = '(Gliding / w substitution)';
+        } else if (lower.length > 3) {
+          baseAttempt = lower.slice(0, -1);
+          errType = '(Final consonant omission)';
+        }
+
+        const properWord = single.charAt(0).toUpperCase() + single.slice(1);
+        return {
+          targetType: 'word',
+          targetWord: properWord,
+          baselineAttempt: `"${baseAttempt}"`,
+          baselineErrorType: errType,
+          masteredAttempt: `"${lower}"`,
+          masteredNote: '(Accurate Clinical Mastery!)',
+          baselineAudioText: `${baseAttempt} ... ${baseAttempt}`,
+          masteredAudioText: `${lower}! ... ${lower}!`
+        };
+      }
+
+      // Case D: General Narrative, Story, Fluency, or Broad Language Goal
+      const fallbackTarget = cleanTarget || 'Speech & Language Target';
       return {
+        targetType: 'narrative',
         targetWord: fallbackTarget,
-        baselineAttempt: `"${fallbackTarget}"`,
-        baselineErrorType: '(Early Practice Attempt)',
+        baselineAttempt: '"Emerging / Prompted"',
+        baselineErrorType: '(Requires clinician cueing)',
         masteredAttempt: `"${fallbackTarget}"`,
-        masteredNote: '(Accurate & Mastered)',
+        masteredNote: '(Spontaneous Mastery Achieved!)',
         baselineAudioText: fallbackTarget,
         masteredAudioText: fallbackTarget
       };
+    }
+
+    // Helper: Dynamic Clinical Milestones based on Target Type
+    function getClinicalMilestonesHtml(targetType, patientDisplayName, isPrint = false) {
+      let item1, item2, item3;
+      if (targetType === 'sentence') {
+        item1 = `<strong>Sentence Cadence &amp; Flow:</strong> Produces carrier sentences with natural rhythm and intelligible speech.`;
+        item2 = `<strong>Self-Monitoring:</strong> Readily responds to prompts to include omitted grammatical elements independently.`;
+        item3 = `<strong>Conversational Carryover:</strong> Prepared to generalize structured carrier sentences into spontaneous daily conversation.`;
+      } else if (targetType === 'phrase') {
+        item1 = `<strong>Phrase Construction:</strong> Combines target words into 2-to-3 word functional expressions during drills and play.`;
+        item2 = `<strong>Carrier Carryover:</strong> Uses multi-word carrier phrases independently without clinician prompting.`;
+        item3 = `<strong>Sentence Expansion:</strong> Prepared to transition from carrier phrases into full multi-word carrier sentences.`;
+      } else if (targetType === 'narrative') {
+        item1 = `<strong>Narrative Sequencing:</strong> Retells multi-step events with logical beginning, middle, and end order.`;
+        item2 = `<strong>Autonomous Communication:</strong> Expresses ideas with increasing independence and minimal clinician prompting.`;
+        item3 = `<strong>Social Pragmatics:</strong> Prepared to advance conversational turn-taking and spontaneous story generation.`;
+      } else {
+        item1 = `<strong>Articulatory Precision:</strong> Produces target speech sounds accurately during structured drills and table-top play.`;
+        item2 = `<strong>Self-Correction:</strong> Readily responds to visual placement cues to correct pronunciation independently.`;
+        item3 = `<strong>Functional Generalization:</strong> Prepared to advance from single words into 2-word functional phrase routines at home.`;
+      }
+
+      if (isPrint) {
+        const iconSpan = `<span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:bold;margin-right:4px;">✓</span>`;
+        return `
+          <div>${iconSpan} ${item1}</div>
+          <div>${iconSpan} ${item2}</div>
+          <div>${iconSpan} ${item3}</div>
+        `;
+      }
+
+      return `
+        <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
+          <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
+          <span class="leading-relaxed text-slate-700">${item1}</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
+          <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
+          <span class="leading-relaxed text-slate-700">${item2}</span>
+        </div>
+        <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
+          <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
+          <span class="leading-relaxed text-slate-700">${item3}</span>
+        </div>
+      `;
+    }
+
+    // Universal Helper: parse clinical accuracy percentage from ratios (e.g. "8/10", "8 out of 10") or percentages ("80%")
+    function parseClinicalAccPct(str) {
+      if (!str) return null;
+      const s = String(str).trim();
+      const ratio = s.match(/(\d+)\s*(?:\/|out\s+of|of|by|on)\s*(\d+)/i);
+      if (ratio) {
+        const num = parseFloat(ratio[1]);
+        const den = parseFloat(ratio[2]);
+        if (den > 0) return Math.min(100, Math.max(0, Math.round((num / den) * 100)));
+      }
+      const pct = s.match(/(\d+)\s*%/);
+      if (pct) return Math.min(100, Math.max(0, parseInt(pct[1])));
+      const single = s.match(/\b(\d+)\b/);
+      if (single) {
+        const v = parseInt(single[1]);
+        if (v >= 1 && v <= 10 && !s.includes('%')) return v * 10;
+        return Math.min(100, Math.max(0, v));
+      }
+      return null;
     }
 
     
@@ -12981,16 +13133,13 @@ Rules:
       const nextStep = latestSession.next || "Sentence-level carrier phrases";
       const sessionCount = patientSessions.length || 0;
 
+
+
       // Calculate baseline and current accuracy
-      let currentAccPct = 0;
+      let currentAccPct = parseClinicalAccPct(latestSession.score || latestSession.performance) || 80;
       let baselineAccPct = 0;
-      if (latestSession.score) {
-        const match = latestSession.score.match(/(\d+)%/);
-        if (match) currentAccPct = parseInt(match[1]);
-      }
-      if (patientSessions.length > 1 && earliestSession.score) {
-        const matchBase = earliestSession.score.match(/(\d+)%/);
-        if (matchBase) baselineAccPct = parseInt(matchBase[1]);
+      if (patientSessions.length > 1 && (earliestSession.score || earliestSession.performance)) {
+        baselineAccPct = parseClinicalAccPct(earliestSession.score || earliestSession.performance) || Math.max(35, currentAccPct - 30);
       } else {
         baselineAccPct = currentAccPct;
       }
@@ -13014,9 +13163,9 @@ Rules:
         for (let i = 0; i < numSessions; i++) {
           const sess = patientSessions[patientSessions.length - 1 - i]; // chronological order
           let p = 0;
-          if (sess && sess.score) {
-            const m = sess.score.match(/(\d+)%/);
-            if (m) p = parseInt(m[1]);
+          if (sess && (sess.score || sess.performance)) {
+            const parsed = parseClinicalAccPct(sess.score || sess.performance);
+            if (parsed !== null) p = parsed;
           }
           if (!p) {
             p = Math.round(baselineAccPct + (currentAccPct - baselineAccPct) * (i / (numSessions - 1)));
@@ -13358,18 +13507,7 @@ Rules:
               <i class="fa-solid fa-award text-amber-600"></i> Key Clinical Milestones Achieved
             </h4>
             <div class="space-y-2 text-xs text-slate-700">
-              <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
-                <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
-                <span class="leading-relaxed"><strong class="text-slate-900">Articulatory Precision:</strong> Produces target speech sounds accurately during drills and natural table-top play.</span>
-              </div>
-              <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
-                <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
-                <span class="leading-relaxed"><strong class="text-slate-900">Self-Correction:</strong> Responds readily to visual placement cues to correct pronunciation independently.</span>
-              </div>
-              <div class="flex items-start gap-2.5 p-2.5 bg-indigo-50/50 border border-indigo-100 rounded-xl">
-                <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></span>
-                <span class="leading-relaxed"><strong class="text-slate-900">Functional Generalization:</strong> Prepared to advance into 2-word functional phrase routines at home.</span>
-              </div>
+              ${getClinicalMilestonesHtml(acousticProof.targetType, patientDisplayName, false)}
             </div>
           </div>
 
@@ -13543,15 +13681,10 @@ Rules:
       const nextStep = latestSession.next || "Sentence-level carrier phrases";
       const sessionCount = patientSessions.length || 0;
 
-      let currentAccPct = 0;
+      let currentAccPct = parseClinicalAccPct(latestSession.score || latestSession.performance) || 80;
       let baselineAccPct = 0;
-      if (latestSession.score) {
-        const match = latestSession.score.match(/(\d+)%/);
-        if (match) currentAccPct = parseInt(match[1]);
-      }
-      if (patientSessions.length > 1 && earliestSession.score) {
-        const matchBase = earliestSession.score.match(/(\d+)%/);
-        if (matchBase) baselineAccPct = parseInt(matchBase[1]);
+      if (patientSessions.length > 1 && (earliestSession.score || earliestSession.performance)) {
+        baselineAccPct = parseClinicalAccPct(earliestSession.score || earliestSession.performance) || Math.max(35, currentAccPct - 30);
       } else {
         baselineAccPct = currentAccPct;
       }
@@ -13571,9 +13704,9 @@ Rules:
         for (let i = 0; i < numSessions; i++) {
           const sess = patientSessions[patientSessions.length - 1 - i]; // chronological order
           let p = 0;
-          if (sess && sess.score) {
-            const m = sess.score.match(/(\d+)%/);
-            if (m) p = parseInt(m[1]);
+          if (sess && (sess.score || sess.performance)) {
+            const parsed = parseClinicalAccPct(sess.score || sess.performance);
+            if (parsed !== null) p = parsed;
           }
           if (!p) {
             p = Math.round(baselineAccPct + (currentAccPct - baselineAccPct) * (i / (numSessions - 1)));
@@ -13599,6 +13732,59 @@ Rules:
         `;
       }).join('');
 
+      // Build Vector SVG Bar Chart (Always printed with full colors by all printers & PDFs)
+      const barSvgWidth = 520;
+      const barLeftMargin = 45;
+      const barRightMargin = 20;
+      const barTopY = 16;
+      const barBottomY = 92;
+      const barUsableH = barBottomY - barTopY; // 76px
+
+      const barGridLines = [100, 75, 50, 25, 0].map(pct => {
+        const y = Math.round(barBottomY - ((pct / 100) * barUsableH));
+        const isBase = pct === 0;
+        return `
+          <text x="${barLeftMargin - 6}" y="${y + 3}" font-size="8.5" fill="#64748b" text-anchor="end" font-weight="600">${pct}%</text>
+          <line x1="${barLeftMargin}" y1="${y}" x2="${barSvgWidth - barRightMargin}" y2="${y}" stroke="${isBase ? '#94a3b8' : '#e2e8f0'}" stroke-width="${isBase ? '1.5' : '1'}" stroke-dasharray="${isBase ? 'none' : '3,3'}" />
+        `;
+      }).join('');
+
+      const barYAxisLine = `
+        <line x1="${barLeftMargin}" y1="${barTopY}" x2="${barLeftMargin}" y2="${barBottomY}" stroke="#94a3b8" stroke-width="1.2" />
+      `;
+
+      const barMasteryY = Math.round(barBottomY - (0.80 * barUsableH));
+      const barMasteryLine = `
+        <line x1="${barLeftMargin}" y1="${barMasteryY}" x2="${barSvgWidth - barRightMargin}" y2="${barMasteryY}" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="4,3" />
+        <text x="${barSvgWidth - barRightMargin}" y="${barMasteryY - 3}" font-size="8" fill="#7c3aed" font-weight="bold" text-anchor="end">Target (80%)</text>
+      `;
+
+      const numPrintBars = printModalBars.length;
+      const barW = numPrintBars <= 2 ? 26 : (numPrintBars <= 4 ? 22 : 18);
+      const barGap = numPrintBars <= 2 ? 14 : (numPrintBars <= 4 ? 10 : 6);
+      const totalClusterW = (numPrintBars * barW) + ((numPrintBars - 1) * barGap);
+      const clusterStartX = barLeftMargin + Math.round((barSvgWidth - barLeftMargin - barRightMargin - totalClusterW) / 2);
+
+      const vectorBarsHtml = printModalBars.map((b, idx) => {
+        const bx = clusterStartX + (idx * (barW + barGap));
+        const bh = Math.max(6, Math.round((Math.min(100, Math.max(0, b.pct)) / 100) * barUsableH));
+        const by = barBottomY - bh;
+        const color = b.pct >= 80 ? '#10b981' : (b.pct >= 65 ? '#4f46e5' : (b.pct >= 50 ? '#f59e0b' : '#e11d48'));
+
+        return `
+          <g>
+            <text x="${bx + (barW / 2)}" y="${by - 4}" font-size="8.5" font-weight="bold" fill="${color}" text-anchor="middle">${b.pct}%</text>
+            <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${color}" rx="3" ry="3" />
+            <text x="${bx + (barW / 2)}" y="${barBottomY + 13}" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">${b.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      const targetWordLabelX = clusterStartX + (totalClusterW / 2);
+      const targetWordSvg = `
+        <text x="${targetWordLabelX}" y="${barBottomY + 28}" font-size="10.5" font-weight="800" fill="#0f172a" text-anchor="middle">${acousticProof.targetWord || 'Target'}</text>
+      `;
+
       const win = window.open('', '_blank', 'width=850,height=950');
       if (!win) {
         window.print();
@@ -13611,8 +13797,24 @@ Rules:
         <head>
           <title>Speech Progress Report - ${pName}</title>
           <style>
-            * { box-sizing: border-box; margin: 0; padding: 0; }
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 32px 36px; color: #1e293b; background: #ffffff; line-height: 1.5; font-size: 13px; }
+            * { 
+              box-sizing: border-box; 
+              margin: 0; 
+              padding: 0; 
+              -webkit-print-color-adjust: exact !important; 
+              print-color-adjust: exact !important; 
+              color-adjust: exact !important; 
+            }
+            body { 
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+              padding: 32px 36px; 
+              color: #1e293b; 
+              background: #ffffff; 
+              line-height: 1.5; 
+              font-size: 13px; 
+              -webkit-print-color-adjust: exact !important; 
+              print-color-adjust: exact !important; 
+            }
             
             .header-banner { border-bottom: 2.5px solid #4f46e5; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
             .header-title h1 { color: #312e81; font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
@@ -13637,17 +13839,7 @@ Rules:
             .svg-chart-container { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px 6px 12px; margin: 6px 0; }
             .chart-legend { display: flex; justify-content: space-between; font-size: 10.5px; color: #64748b; font-weight: 600; margin-top: 4px; }
 
-            /* Audio Milestone Comparison Cards */
-            .audio-milestone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-            .audio-card { border-radius: 10px; padding: 10px 12px; }
-            .audio-card-baseline { background: #fff1f2; border: 1.5px solid #fecdd3; }
-            .audio-card-mastery { background: #eef2ff; border: 1.5px solid #c7d2fe; }
-            .audio-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-            .audio-pill-base { background: #ffe4e6; color: #be123c; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
-            .audio-pill-mast { background: #e0e7ff; color: #3730a3; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
-            .audio-phonetic { font-size: 12px; margin: 4px 0; color: #1e293b; }
-            .audio-phonetic strong { font-size: 13px; }
-            .audio-print-badge { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; font-size: 10px; color: #475569; font-weight: bold; display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+
 
             /* Milestones Card */
             .milestones-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
@@ -13665,8 +13857,9 @@ Rules:
             .sig-line { width: 190px; border-bottom: 1px solid #0f172a; text-align: center; font-weight: 700; color: #0f172a; padding-bottom: 3px; }
 
             @media print {
-              body { padding: 14px 18px; font-size: 11.5px; }
-              .header-badge, .status-badge, .growth-badge, .chart-card, .audio-card-baseline, .audio-card-mastery, .carryover-card, .card-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              body { padding: 14px 18px; font-size: 11.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+              * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+              .header-badge, .status-badge, .growth-badge, .chart-card, .audio-card-baseline, .audio-card-mastery, .carryover-card, .card-box { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             }
           </style>
         </head>
@@ -13728,64 +13921,41 @@ Rules:
             </div>
           </div>
 
+          <!-- Section 2: Vector SVG Comparative Bar Chart (Printed with full vector colors on all printers & PDFs) -->
           <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin: 12px 0;">
-            <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-bottom: 8px; text-transform: uppercase;">
-              📊 Comparative Progress Bar Chart (${sessionCount} Session${sessionCount > 1 ? 's' : ''})
-            </div>
-            <div style="display: flex; align-items: flex-end; gap: 16px; height: 110px; padding-bottom: 24px; border-bottom: 1.5px solid #cbd5e1; overflow-x: auto;">
-              <div style="display: flex; flex-direction: column; align-items: center; min-width: 55px;">
-                <div style="display: flex; align-items: flex-end; gap: 4px; height: 85px;">
-                  ${printModalBars.map(b => {
-                    const c = b.pct >= 80 ? '#10b981' : (b.pct >= 65 ? '#3b82f6' : (b.pct >= 50 ? '#f59e0b' : '#e11d48'));
-                    return `
-                      <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
-                        <span style="font-size: 7.5px; font-weight: bold; color: ${c}; white-space: nowrap;">${b.pct}%</span>
-                        <div style="width: 16px; height: ${Math.round(b.pct * 0.75)}px; background: ${c}; border-radius: 3px 3px 0 0;"></div>
-                        <span style="font-size: 7.5px; color: #64748b; font-weight: bold; margin-top: 2px;">${b.label}</span>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-                <span style="font-size: 10px; font-weight: bold; color: #0f172a; margin-top: 4px; white-space: nowrap;">${acousticProof.targetWord || 'Target'}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div style="font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                📊 Target Accuracy Bar Chart (${sessionCount} Session${sessionCount > 1 ? 's' : ''})
               </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 9px;<div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 6px;">
-              <span><span style="display:inline-block;width:8px;height:8px;background:#e11d48;border-radius:50%;margin-right:3px;"></span>&lt;50% Baseline (Red)</span>
-              <span><span style="display:inline-block;width:8px;height:8px;background:#f59e0b;border-radius:50%;margin-right:3px;"></span>50-69% Developing (Amber)</span>
-              <span><span style="display:inline-block;width:8px;height:8px;background:#3b82f6;border-radius:50%;margin-right:3px;"></span>70-79% Progressing (Blue)</span>
-              <span><span style="display:inline-block;width:8px;height:8px;background:#10b981;border-radius:50%;margin-right:3px;"></span>&ge;80% Mastered 🎯 (Green)</span>
-            </div>
-          </div>
-              <div class="audio-print-badge">
-                <span>🎙️ Baseline Audio Recording Attached</span>
-                <span>0:04</span>
-              </div>
+              <span style="font-size: 9.5px; font-weight: bold; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 12px;">
+                ${acousticProof.targetWord || 'Target'}
+              </span>
             </div>
 
-            <div class="audio-card audio-card-mastery">
-              <div>
-                <div class="audio-card-header">
-                  <span class="audio-pill-mast">🟣 Latest (Session ${sessionCount})</span>
-                  <span style="font-size: 10px; color: #4338ca; font-weight: bold;">${currentAccPct}% Score</span>
-                </div>
-                <div class="audio-phonetic">
-                  Target Word: <strong>${acousticProof.targetWord}</strong><br>
-                  Child Produced: <span style="color: #4338ca; font-weight: bold;">${acousticProof.masteredAttempt}</span> <em>${acousticProof.masteredNote}</em>
-                </div>
-              </div>
-              <div class="audio-print-badge">
-                <span>🎙️ Latest Audio Recording Attached</span>
-                <span>0:04</span>
-              </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 10px 6px 10px;">
+              <svg viewBox="0 0 ${barSvgWidth} 130" style="width: 100%; height: 125px; overflow: visible;">
+                ${barGridLines}
+                ${barYAxisLine}
+                ${barMasteryLine}
+                ${vectorBarsHtml}
+                ${targetWordSvg}
+              </svg>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 9px; color: #64748b; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+              <span><svg width="8" height="8" style="display:inline-block;vertical-align:middle;margin-right:3px;"><circle cx="4" cy="4" r="4" fill="#e11d48"/></svg>&lt;50% Base (Red)</span>
+              <span><svg width="8" height="8" style="display:inline-block;vertical-align:middle;margin-right:3px;"><circle cx="4" cy="4" r="4" fill="#f59e0b"/></svg>50-64% Dev (Amber)</span>
+              <span><svg width="8" height="8" style="display:inline-block;vertical-align:middle;margin-right:3px;"><circle cx="4" cy="4" r="4" fill="#4f46e5"/></svg>65-79% Prog (Blue)</span>
+              <span><svg width="8" height="8" style="display:inline-block;vertical-align:middle;margin-right:3px;"><circle cx="4" cy="4" r="4" fill="#10b981"/></svg>&ge;80% Goal 🎯 (Green)</span>
             </div>
           </div>
+
+
 
           <div class="milestones-card">
             <h3>Key Milestones Achieved (What ${patientDisplayName} Can Do Now)</h3>
             <div class="wins-list">
-              <div><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:bold;margin-right:4px;">✓</span> <strong>Articulatory Precision:</strong> Produces target speech sounds accurately during structured drills and interactive play.</div>
-              <div><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:bold;margin-right:4px;">✓</span> <strong>Self-Correction:</strong> Readily responds to visual placement cues to self-correct pronunciation independently.</div>
-              <div><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:bold;margin-right:4px;">✓</span> <strong>Functional Readiness:</strong> Prepared to generalize target sounds into 2-word functional carrier phrases.</div>
+              ${getClinicalMilestonesHtml(acousticProof.targetType, patientDisplayName, true)}
             </div>
           </div>
 
