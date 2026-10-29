@@ -11044,15 +11044,16 @@ Rules:
       stopTtsHeartbeat();
       ttsHeartbeatTimer = setInterval(() => {
         if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-          try {
-            // Standard Chromium reset: pause & immediate resume keeps the 15-second speech queue alive
-            window.speechSynthesis.pause();
-            window.speechSynthesis.resume();
-          } catch (_) {}
+          // Passive resume only - NEVER call pause() on mobile devices as pause() immediately halts audio
+          if (window.speechSynthesis.paused) {
+            try {
+              window.speechSynthesis.resume();
+            } catch (_) {}
+          }
         } else {
           stopTtsHeartbeat();
         }
-      }, 4500);
+      }, 3500);
     }
 
     function stopTtsHeartbeat() {
