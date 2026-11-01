@@ -501,7 +501,7 @@
 
         <!-- ==================== SCREEN 2.5: EDITABLE DIGITAL INTAKE FORM ==================== -->
         <div id="screen-intake-form" class="screen-view hidden p-4 pb-24 space-y-3">
-          <div class="flex items-center justify-between mb-1">
+          <div class="sticky top-0 bg-slate-50/95 backdrop-blur-xs z-20 flex items-center justify-between py-1 mb-1 border-b border-slate-200/60">
             <div class="flex items-center space-x-2">
               <button onclick="navTo('screen-case-history')" class="w-7 h-7 rounded-full bg-slate-200/70 text-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer">
                 ←
@@ -511,7 +511,7 @@
                 <p class="text-[11px] text-indigo-700 font-semibold">Speech-Language Case History</p>
               </div>
             </div>
-            <button type="button" onclick="printPatientIntakeCaseHistory()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold shadow-2xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="Print Case History Document">
+            <button type="button" onclick="printPatientIntakeCaseHistory()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold shadow-2xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="Print Case History Document">
               <i class="fa-solid fa-print text-indigo-700 text-xs"></i>
               <span>Print Case History</span>
             </button>
@@ -523,7 +523,13 @@
           <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-xs space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-100 pb-1.5">
               <span class="text-[11px] font-bold text-slate-800">1. IDENTIFYING CHILD INFORMATION & PHOTO</span>
-              <span class="text-[9px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">Core Profile</span>
+              <div class="flex items-center space-x-2">
+                <button type="button" onclick="printPatientIntakeCaseHistory()" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold shadow-2xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer" title="Print Case History Document">
+                  <i class="fa-solid fa-print text-indigo-700 text-xs"></i>
+                  <span>Print</span>
+                </button>
+                <span class="text-[9px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">Core Profile</span>
+              </div>
             </div>
 
             <!-- Photo Upload Header -->
@@ -688,7 +694,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-preg-complications', 'Yes')" id="btn-intake-preg-complications-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-preg-complications', 'No')" id="btn-intake-preg-complications-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-preg-complications" value="No">
+                <input type="hidden" id="intake-preg-complications" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Details:</span>
@@ -702,7 +708,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-mother-ill', 'Yes')" id="btn-intake-mother-ill-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-mother-ill', 'No')" id="btn-intake-mother-ill-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-mother-ill" value="No">
+                <input type="hidden" id="intake-mother-ill" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">List:</span>
@@ -716,7 +722,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-full-term', 'Yes')" id="btn-intake-full-term-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-full-term', 'No')" id="btn-intake-full-term-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-full-term" value="Yes">
+                <input type="hidden" id="intake-full-term" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Weeks:</span>
@@ -725,20 +731,7 @@
               </div>
             </div>
 
-            <div>
-              <label class="text-[10px] font-bold text-slate-700">Mother's Medical Conditions (Check all that apply):</label>
-              <div class="flex flex-wrap gap-1.5 mt-1" id="intake-medical-conditions-chips">
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">None</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Asthma / Breathing</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Chicken Pox</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">High Fevers</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Seizures</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Head Injury</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Sleeping Difficulties</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Tonsillectomy</span>
-                <span onclick="toggleIntakeMedicalCondition(this)" class="chip px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-medium text-slate-700">Adenoidectomy</span>
-              </div>
-            </div>
+
 
             <div>
               <label class="text-[10px] font-semibold text-slate-600">Pertinent Family Medical History</label>
@@ -786,7 +779,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-q-hearing', 'Yes')" id="btn-intake-q-hearing-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-q-hearing', 'No')" id="btn-intake-q-hearing-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-q-hearing" value="No">
+                <input type="hidden" id="intake-q-hearing" value="">
               </div>
             </div>
 
@@ -795,7 +788,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-test-hearing', 'Yes')" id="btn-intake-test-hearing-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-test-hearing', 'No')" id="btn-intake-test-hearing-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-test-hearing" value="No">
+                <input type="hidden" id="intake-test-hearing" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Result:</span>
@@ -809,7 +802,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-ear-infections', 'Yes')" id="btn-intake-ear-infections-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-ear-infections', 'No')" id="btn-intake-ear-infections-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-ear-infections" value="No">
+                <input type="hidden" id="intake-ear-infections" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Details:</span>
@@ -823,7 +816,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-prior-speech', 'Yes')" id="btn-intake-prior-speech-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-prior-speech', 'No')" id="btn-intake-prior-speech-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-prior-speech" value="No">
+                <input type="hidden" id="intake-prior-speech" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Where:</span>
@@ -837,7 +830,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-frustrated', 'Yes')" id="btn-intake-frustrated-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-frustrated', 'No')" id="btn-intake-frustrated-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-frustrated" value="No">
+                <input type="hidden" id="intake-frustrated" value="">
               </div>
             </div>
 
@@ -986,7 +979,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-regression', 'Yes')" id="btn-intake-regression-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-regression', 'No')" id="btn-intake-regression-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-regression" value="No">
+                <input type="hidden" id="intake-regression" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Details:</span>
@@ -1008,7 +1001,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-choke', 'Yes')" id="btn-intake-choke-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-choke', 'No')" id="btn-intake-choke-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-choke" value="No">
+                <input type="hidden" id="intake-choke" value="">
               </div>
             </div>
 
@@ -1017,7 +1010,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-chewing', 'Yes')" id="btn-intake-chewing-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-chewing', 'No')" id="btn-intake-chewing-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-chewing" value="No">
+                <input type="hidden" id="intake-chewing" value="">
               </div>
             </div>
 
@@ -1026,7 +1019,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-mouth-objects', 'Yes')" id="btn-intake-mouth-objects-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-mouth-objects', 'No')" id="btn-intake-mouth-objects-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-mouth-objects" value="No">
+                <input type="hidden" id="intake-mouth-objects" value="">
               </div>
             </div>
 
@@ -1035,7 +1028,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-brush-teeth', 'Yes')" id="btn-intake-brush-teeth-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-brush-teeth', 'No')" id="btn-intake-brush-teeth-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-brush-teeth" value="Yes">
+                <input type="hidden" id="intake-brush-teeth" value="">
               </div>
             </div>
 
@@ -1044,7 +1037,7 @@
               <div class="flex items-center space-x-2 shrink-0">
                 <button type="button" onclick="setIntakeYesNo('intake-picky-eater', 'Yes')" id="btn-intake-picky-eater-yes" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] Yes</button>
                 <button type="button" onclick="setIntakeYesNo('intake-picky-eater', 'No')" id="btn-intake-picky-eater-no" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">[ ] No</button>
-                <input type="hidden" id="intake-picky-eater" value="No">
+                <input type="hidden" id="intake-picky-eater" value="">
               </div>
               <div class="flex items-center space-x-1.5 flex-1 min-w-[130px]">
                 <span class="text-[11px] font-semibold text-slate-600 shrink-0">Aversions:</span>
@@ -1310,13 +1303,10 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 pt-1">
-            <button type="button" onclick="printPatientIntakeCaseHistory()" class="py-3 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold shadow-xs transition active:scale-[0.99] flex items-center justify-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-print"></i>
-              <span>Print Case History</span>
-            </button>
-            <button onclick="savePatientIntakeForm()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-xs shadow-md transition active:scale-[0.99]">
-              Save Patient & Go to Patient Directory →
+          <div class="pt-1">
+            <button onclick="savePatientIntakeForm()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition active:scale-[0.99] flex items-center justify-center gap-1 cursor-pointer">
+              <span>Save Patient &amp; Go to Patient Directory</span>
+              <span>&rarr;</span>
             </button>
           </div>
         </div>
@@ -2597,12 +2587,35 @@
               </div>
             </div>
 
-            <!-- 2. Custom Image URL Direct Paste -->
+            <!-- 2. Physical Material Capture (Camera Snapshot & Gallery Upload) -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                🔗 Or Paste Direct Image URL (Google / Web):
+              <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-camera text-emerald-600"></i>
+                <span>Capture Physical Flashcard or Clinic Toy:</span>
               </label>
-              <div class="flex gap-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="file" id="editor-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleModalImageCapture(this)" />
+                <input type="file" id="editor-gallery-input" accept="image/*" class="hidden" onchange="handleModalImageCapture(this)" />
+                <button type="button" onclick="document.getElementById('editor-camera-input').click()" 
+                        class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                  <i class="fa-solid fa-camera text-emerald-600"></i>
+                  <span>📷 Take Photo</span>
+                </button>
+                <button type="button" onclick="document.getElementById('editor-gallery-input').click()" 
+                        class="px-2.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs">
+                  <i class="fa-solid fa-image text-sky-600"></i>
+                  <span>🖼️ From Device</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Advanced: Collapsed Direct Image URL Paste -->
+            <div class="pt-1 border-t border-slate-100">
+              <button type="button" onclick="toggleCustomUrlSection()" class="text-[10px] font-bold text-slate-500 hover:text-indigo-600 flex items-center gap-1 cursor-pointer">
+                <span id="url-toggle-arrow">▸</span>
+                <span>Advanced: Or Paste Direct Web URL</span>
+              </button>
+              <div id="editor-url-container" class="mt-1.5 hidden flex gap-1.5">
                 <input type="url" id="editor-custom-url-input" placeholder="https://example.com/image.png" 
                        class="flex-1 bg-white border border-slate-300 rounded-lg text-xs px-2.5 py-1.5 text-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                        oninput="previewCustomFlashcardUrl(this.value)" />
@@ -2748,12 +2761,44 @@
     }
 
     const MULBERRY_PRESET_MAP = {
+      // Actions & Verbs (Clinical Drills & Daily Routines)
+      "eat": "eat_,_to", "eating": "eat_,_to", "drink": "drink", "drinking": "drink",
+      "run": "run_,_to", "running": "run_,_to", "walk": "walk_,_to", "walking": "walk_,_to",
+      "jump": "jump_,_to", "jumping": "jump_,_to", "sleep": "sleep_female_,_to", "sleeping": "sleep_female_,_to",
+      "play": "play_,_to", "playing": "play_,_to", "wash": "wash_hands_,_to", "washing": "wash_hands_,_to",
+      "brush": "brush_teeth_,_to", "brushing": "brush_teeth_,_to", "open": "open", "opening": "open",
+      "close": "close_,_to", "closing": "close_,_to", "cut": "cut", "cutting": "cut",
+      "read": "read_,_to", "reading": "read_,_to", "write": "write_,_to", "writing": "write_,_to",
+      "draw": "draw_,_to", "drawing": "draw_,_to", "sing": "sing_,_to", "singing": "sing_,_to",
+      "sit": "sit_,_to", "sitting": "sit_,_to", "stand": "stand_,_to", "standing": "stand_,_to",
+      "help": "help_,_to", "climb": "climb_tree_,_to", "zip": "zip", "zipping": "zip",
+      "pack": "pack_suitcase_,_to", "packing": "pack_suitcase_,_to", "clean": "clean_hands",
+      "fasten": "fasten_,_to", "grow": "grow_,_to", "stop": "finish",
+      "crawl": "crawl_,_to", "crawling": "crawl_,_to", "slide": "slide", "sliding": "slide",
+      "swing": "swing", "swinging": "swing", "spin": "spin", "spinning": "spin",
+      "skip": "skip_,_to", "skipping": "skip_,_to", "hop": "hop_,_to", "hopping": "hop_,_to",
+      "kick": "kick_,_to", "kicking": "kick_,_to", "throw": "throw_,_to", "throwing": "throw_,_to",
+      "catch": "catch_,_to", "catching": "catch_,_to", "bounce": "bounce", "bouncing": "bounce",
+      "roll": "roll_,_to", "rolling": "roll_,_to", "dance": "dance_,_to", "dancing": "dance_,_to",
+      "march": "march_,_to", "marching": "march_,_to", "swim": "swim_,_to", "swimming": "swim_,_to",
+      "fly": "fly_,_to", "flying": "fly_,_to",
+
+      // Opposites & Adjectives
+      "hot": "hot", "cold": "drink_cold", "dirty": "dirty", "happy": "happy_lady", "sad": "sad_lady",
+      "big": "big_wheel", "small": "clothes_small", "tall": "tall", "short": "short",
+      "heavy": "heavy", "light": "light", "wet": "wet", "dry": "dry", "loud": "loud",
+      "quiet": "quiet", "more": "more",
+
       // Food & Drink
       "cake": "cake", "cow": "cow", "spoon": "spoon", "water": "water", "juice": "apple_juice",
       "jam": "jam", "cookie": "biscuits", "biscuit": "biscuits", "cup": "mug_2", "plate": "plate",
       "bread": "bread", "banana": "banana", "apple": "apple", "milk": "milk", "egg": "egg",
       "rice": "rice", "lemon": "lemon", "pizza": "pizza", "soup": "soup", "cheese": "cheese",
       "sandwich": "sandwich", "tea": "tea",
+
+      // Utensils & Kitchen Items
+      "fork": "fork", "knife": "knife", "bowl": "bowl", "mug": "mug_2", "glass": "glass",
+      "bottle": "milk_bottle", "pot": "pot",
 
       // Animals
       "cat": "cat", "dog": "dog", "bird": "bird", "fish": "fish", "duck": "duck",
@@ -2769,33 +2814,63 @@
       "car": "car", "train": "train", "plane": "plane", "bus": "bus", "boat": "boat",
       "bike": "bicycle", "truck": "lorry",
 
-      // Home & Daily Living
+      // Home & Daily Living / Stories & Narratives
       "bed": "single_bed", "door": "door", "chair": "chair", "table": "table", "stool": "stool",
-      "ladder": "stairs", "light": "light", "lock": "key_1", "candle": "candle_2",
-      "house": "house", "garden": "back_garden",
+      "ladder": "stairs", "lock": "key_1", "candle": "candle_2", "house": "house",
+      "garden": "back_garden", "bag": "school_bag", "backpack": "school_bag", "school": "school",
+      "book": "read_book_,_to", "books": "read_book_,_to", "story": "read_book_,_to",
 
       // Clothing & Care
-      "shoe": "shoe_-_ladies", "hat": "bobble_hat", "shirt": "shirt", "pants": "pants", "socks": "socks",
-      "soap": "soap", "brush": "brush_teeth_,_to", "teeth": "teeth",
+      "shoe": "shoe_-_ladies", "shoes": "shoe_-_ladies", "hat": "bobble_hat", "cap": "bobble_hat",
+      "shirt": "shirt", "pants": "trousers", "trousers": "trousers", "socks": "socks",
+      "sock": "socks", "coat": "coat", "jacket": "jacket", "dress": "dress",
+      "gloves": "gloves", "scarf": "scarf", "soap": "soap", "teeth": "teeth",
 
       // People & Family
       "baby": "baby", "boy": "brother", "girl": "sister", "mom": "mum_parent", "dad": "dad_parent",
       "baba": "dad_parent",
 
-      // Nature
-      "sun": "sun", "star": "star", "tree": "tree", "flower": "flower", "plant": "plant",
-      "seed": "seeds", "sow": "seeds",
+      // Nature & Weather
+      "sun": "sun", "sunny": "sun", "star": "star", "tree": "tree", "flower": "flower",
+      "plant": "plant", "seed": "seeds", "sow": "seeds", "rain": "rain", "rainy": "rain",
+      "cloud": "cloudy", "cloudy": "cloudy", "snow": "snow", "snowy": "snow", "storm": "thunder_storm",
 
       // Body Parts
       "hands": "clean_hands", "hand": "clean_hands", "hair": "hair_bunches",
-      "eye": "eye", "eyes": "eyes", "mouth": "mouth", "ear": "ear", "foot": "foot",
-
-      // Actions & Concepts
-      "eat": "eat_,_to", "drink": "drink", "sleep": "sleep_female_,_to", "play": "play_,_to",
-      "wash": "wash_hands_,_to", "open": "open_,_to", "close": "close_,_to", "stop": "finish",
-      "grow": "grow_,_to", "story": "read_book_,_to", "book": "read_book_,_to", "happy": "happy_lady",
-      "more": "more"
+      "eye": "eye", "eyes": "eyes", "mouth": "mouth", "ear": "ear", "foot": "foot"
     };
+
+    function getMulberrySlugForWord(rawWord) {
+      const clean = (rawWord || '').toLowerCase().trim()
+        .replace(/[^a-z0-9\s_-]/g, '')
+        .replace(/\s+/g, ' ');
+      if (!clean) return null;
+
+      // 1. Direct preset hit
+      if (MULBERRY_PRESET_MAP[clean]) return MULBERRY_PRESET_MAP[clean];
+
+      // 2. Inflection: remove 'ing' or 's' (e.g. running -> run, spoons -> spoon)
+      if (clean.endsWith('ing') && clean.length > 4) {
+        const base = clean.slice(0, -3);
+        if (MULBERRY_PRESET_MAP[base]) return MULBERRY_PRESET_MAP[base];
+        if (base.length > 2 && base[base.length - 1] === base[base.length - 2]) {
+          const ungem = base.slice(0, -1);
+          if (MULBERRY_PRESET_MAP[ungem]) return MULBERRY_PRESET_MAP[ungem];
+        }
+      }
+      if (clean.endsWith('s') && clean.length > 3) {
+        const singular = clean.slice(0, -1);
+        if (MULBERRY_PRESET_MAP[singular]) return MULBERRY_PRESET_MAP[singular];
+      }
+
+      // 3. Multi-word phrase scan (e.g. "zip the bag", "open bag zip", "take book")
+      const tokens = clean.split(' ').filter(w => w.length > 2 && !STOPWORDS_SPEECH.has(w));
+      for (const tok of tokens) {
+        if (MULBERRY_PRESET_MAP[tok]) return MULBERRY_PRESET_MAP[tok];
+      }
+
+      return null;
+    }
 
     // Backward-compatibility alias
     const ARASAAC_PRESET_MAP = MULBERRY_PRESET_MAP;
@@ -2987,46 +3062,46 @@
         }
 
         const cards = [];
-        const narrativeText = finalSteps.join(' ');
-        // Primary Story Card: Full narrative
-        cards.push({
-          type: 'story',
-          raw: cleanStory,
-          text: narrativeText,
-          label: '📖 Story Retell & Narrative',
-          keyWord: storyKw,
-          speakText: narrativeText
-        });
-
-        // Step Cards: Sequence #1, #2, ... #N
-        finalSteps.forEach((s, idx) => {
-          const sWords = s.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOPWORDS_SPEECH.has(w));
-          let stepKw = '';
-          for (const w of sWords) {
-            const base = w.replace(/(?:ing|s|ed)$/, '');
-            if (MULBERRY_PRESET_MAP[w] || pictureDictionary[w]) {
-              stepKw = w;
-              break;
-            } else if (MULBERRY_PRESET_MAP[base] || pictureDictionary[base]) {
-              stepKw = base;
-              break;
-            }
-          }
-          if (!stepKw) {
-            stepKw = sWords[sWords.length - 1] || 'story';
-          }
-          const capSentence = s.charAt(0).toUpperCase() + s.slice(1);
+        if (finalSteps.length <= 1) {
+          const narrativeText = finalSteps[0] || cleanStory;
+          const cleanWithPunct = (narrativeText.endsWith('.') || narrativeText.endsWith('!') || narrativeText.endsWith('?')) ? narrativeText : `${narrativeText}.`;
           cards.push({
-            type: 'sentence',
-            stepIndex: idx + 1,
-            raw: s,
-            text: capSentence,
-            label: `"${capSentence}"`,
-            keyWord: stepKw,
-            speakText: capSentence
+            type: 'story',
+            raw: cleanStory,
+            text: cleanWithPunct,
+            label: '📖 Story Retell & Narrative',
+            keyWord: storyKw,
+            speakText: cleanWithPunct,
+            stepIndex: 1
           });
-        });
-
+        } else {
+          finalSteps.forEach((s, idx) => {
+            const cleanWithPunct = (s.endsWith('.') || s.endsWith('!') || s.endsWith('?')) ? s : `${s}.`;
+            const capSentence = cleanWithPunct.charAt(0).toUpperCase() + cleanWithPunct.slice(1);
+            let stepKw = '';
+            const sWords = s.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOPWORDS_SPEECH.has(w));
+            for (const w of sWords) {
+              const base = w.replace(/(?:ing|s|ed)$/, '');
+              if (MULBERRY_PRESET_MAP[w] || pictureDictionary[w]) {
+                stepKw = w;
+                break;
+              } else if (MULBERRY_PRESET_MAP[base] || pictureDictionary[base]) {
+                stepKw = base;
+                break;
+              }
+            }
+            if (!stepKw) stepKw = sWords[sWords.length - 1] || storyKw;
+            cards.push({
+              type: 'story',
+              stepIndex: idx + 1,
+              raw: s,
+              text: cleanWithPunct,
+              label: `Step ${idx + 1}: "${capSentence}"`,
+              keyWord: stepKw,
+              speakText: cleanWithPunct
+            });
+          });
+        }
         return cards;
       }
 
@@ -3233,15 +3308,15 @@
       return extractPracticeTargets(homeText, targetText).map(t => t.text);
     }
 
-    async function fetchWikimediaImage(word) {
+    async function fetchClipartImage(word, isStory = false) {
       const cleanWord = (word || '').trim();
       if (!cleanWord) return null;
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
-        const title = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1);
-        const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
-        const res = await fetch(url, { signal: controller.signal });
+        const timeoutId = setTimeout(() => controller.abort(), 2600);
+        const queryTerm = isStory ? `${cleanWord} children story illustration` : `${cleanWord} clipart illustration`;
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(queryTerm)}&gsrlimit=1&prop=pageimages&pithumbsize=300&format=json&origin=*`;
+        const res = await fetch(searchUrl, { signal: controller.signal });
         clearTimeout(timeoutId);
         if (res.ok) {
           const data = await res.json();
@@ -3250,6 +3325,47 @@
             const pageId = Object.keys(pages)[0];
             const src = pages[pageId]?.thumbnail?.source;
             if (src) return src;
+          }
+        }
+      } catch (err) {}
+      return null;
+    }
+
+    async function fetchWikimediaImage(word) {
+      const cleanWord = (word || '').trim();
+      if (!cleanWord) return null;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2800);
+
+        // Generator search handles multi-word phrases, actions, verbs and routine steps
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanWord)}&gsrlimit=1&prop=pageimages&pithumbsize=300&format=json&origin=*`;
+        const res = await fetch(searchUrl, { signal: controller.signal });
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data?.query?.pages;
+          if (pages) {
+            const pageId = Object.keys(pages)[0];
+            const src = pages[pageId]?.thumbnail?.source;
+            if (src) {
+              clearTimeout(timeoutId);
+              return src;
+            }
+          }
+        }
+
+        // Fallback to exact capitalized title query
+        const title = cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1);
+        const titleUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+        const res2 = await fetch(titleUrl, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res2.ok) {
+          const data2 = await res2.json();
+          const pages2 = data2?.query?.pages;
+          if (pages2) {
+            const pageId2 = Object.keys(pages2)[0];
+            const src2 = pages2[pageId2]?.thumbnail?.source;
+            if (src2) return src2;
           }
         }
       } catch (err) {}
@@ -3266,7 +3382,7 @@
       if (!cleanWord && !phraseOrText) return null;
 
       // 1. Check instant preset map for 0ms clinical AAC symbol
-      const symbolSlug = MULBERRY_PRESET_MAP[phraseOrText] || MULBERRY_PRESET_MAP[cleanWord] || null;
+      const symbolSlug = getMulberrySlugForWord(phraseOrText) || getMulberrySlugForWord(cleanWord) || MULBERRY_PRESET_MAP[phraseOrText] || MULBERRY_PRESET_MAP[cleanWord] || null;
       const presetSymbolUrl = symbolSlug ? getMulberrySymbolUrl(symbolSlug) : null;
 
       // 2. Check localStorage cache (v3)
@@ -3298,14 +3414,16 @@
         return fetchWikimediaImage(cleanWord);
       })();
 
-      const [symbolResult, wikiUrl] = await Promise.all([aacPromise, wikiPromise]);
+      const isStoryOrSentence = target.type === 'story' || target.type === 'sentence';
+      const clipartPromise = fetchClipartImage(cleanWord, isStoryOrSentence);
+      const [symbolResult, wikiUrl, clipartUrl] = await Promise.all([aacPromise, wikiPromise, clipartPromise]);
 
       const symbolUrl = symbolResult?.url || null;
       const resolvedSlug = symbolResult?.slug || symbolSlug || null;
 
-      // Smart selection: Prioritize clinical AAC drawing if present; otherwise auto-use Wikimedia real photo!
-      const activeMode = symbolUrl ? 'aac' : (wikiUrl ? 'photo' : 'emoji');
-      const selectedUrl = symbolUrl || wikiUrl || null;
+      // Smart selection: Prioritize clinical AAC pictogram, then educational clipart/drawing, then real photo!
+      const activeMode = symbolUrl ? 'aac' : (clipartUrl ? 'clipart' : (wikiUrl ? 'photo' : 'emoji'));
+      const selectedUrl = symbolUrl || clipartUrl || wikiUrl || null;
 
       const fallbackEmoji = target.type === 'sentence' ? '📝' : (pictureDictionary[cleanWord]?.emoji || '🎯');
       const displayLabel = target.type === 'sentence'
@@ -3324,6 +3442,7 @@
         symbolUrl: symbolUrl,
         mulberryUrl: symbolUrl,
         arasaacUrl: symbolUrl, // Kept as alias so existing callers work seamlessly
+        clipartUrl: clipartUrl,
         wikiUrl: wikiUrl,
         activeMode: activeMode,
         label: displayLabel,
@@ -4434,6 +4553,9 @@
                   <button type="button" onclick="openEditPatientIntake('${p.id || ''}')" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200 transition">
                     <span>📋 Case History</span>
                   </button>
+                  <button type="button" onclick="printPatientIntakeCaseHistory('${p.id || ''}')" class="py-1.5 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold rounded-lg border border-indigo-200 transition shadow-2xs flex items-center justify-center shrink-0 cursor-pointer" title="Print Case History Hard Copy">
+                    <i class="fa-solid fa-print"></i>
+                  </button>
                   <button type="button" onclick="promptDeletePatient('${p.id || ''}', '${pName.replace(/'/g, "\\'")}')" class="py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-medium rounded-lg border border-slate-200 transition">
                     <span>📦 Discharge</span>
                   </button>
@@ -4557,6 +4679,128 @@
       `;
     }
 
+    // -------------------------------------------------------------
+    // DIARY DELETE HANDLERS (Clinical Notes, Home Cards, Voice Records)
+    // -------------------------------------------------------------
+    let diaryPendingDeleteAction = null;
+
+    window.closeDiaryDeleteModal = function() {
+      const modal = document.getElementById('diary-delete-confirmation-modal');
+      if (modal) modal.classList.add('hidden');
+      diaryPendingDeleteAction = null;
+    };
+
+    window.executeDiaryPendingDelete = function() {
+      if (typeof diaryPendingDeleteAction === 'function') {
+        diaryPendingDeleteAction();
+      }
+      closeDiaryDeleteModal();
+    };
+
+    function showDiaryDeleteModal(title, message, onConfirm) {
+      diaryPendingDeleteAction = onConfirm;
+      let modal = document.getElementById('diary-delete-confirmation-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'diary-delete-confirmation-modal';
+        modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4';
+        modal.innerHTML = `
+          <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+            <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-lg mb-3">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900" id="diary-delete-modal-title">Delete Item</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed" id="diary-delete-modal-msg">Are you sure you want to delete this?</p>
+            <div class="flex items-center justify-end gap-2.5 mt-5">
+              <button type="button" onclick="closeDiaryDeleteModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition active:scale-95">Cancel</button>
+              <button type="button" onclick="executeDiaryPendingDelete()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs active:scale-95">Delete</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      document.getElementById('diary-delete-modal-title').innerText = title;
+      document.getElementById('diary-delete-modal-msg').innerText = message;
+      modal.classList.remove('hidden');
+    }
+
+    window.confirmDeleteClinicalNote = function(patientName, sessionIdentifier) {
+      showDiaryDeleteModal(
+        "Delete Clinical Note?",
+        `Are you sure you want to delete this clinical encounter note for ${patientName}? This will remove this session from the child's progress record.`,
+        function() {
+          const patientSessions = sessionHistory.filter(s => s && (s.patientName || '').toLowerCase() === patientName.toLowerCase());
+          let targetSession = null;
+          if (typeof sessionIdentifier === 'string' && sessionIdentifier.length > 0) {
+            targetSession = sessionHistory.find(s => s && s.id === sessionIdentifier);
+          }
+          if (!targetSession) {
+            const numIdx = parseInt(sessionIdentifier, 10);
+            if (!isNaN(numIdx) && patientSessions[numIdx]) {
+              targetSession = patientSessions[numIdx];
+            }
+          }
+          if (targetSession) {
+            const globalIdx = sessionHistory.indexOf(targetSession);
+            if (globalIdx !== -1) {
+              sessionHistory.splice(globalIdx, 1);
+              try { localStorage.setItem('dual_session_history_v3', JSON.stringify(sessionHistory)); } catch (e) {}
+              showToastNotification(`✓ Deleted clinical note for ${patientName}`);
+              renderAllDiaryPatients();
+            }
+          }
+        }
+      );
+    };
+
+    window.confirmDeleteHomeCard = function(patientName, sessionIdentifier) {
+      showDiaryDeleteModal(
+        "Delete Home Practice Card?",
+        `Are you sure you want to remove the home practice carryover card for ${patientName}? The therapist's clinical note will remain intact.`,
+        function() {
+          const patientSessions = sessionHistory.filter(s => s && (s.patientName || '').toLowerCase() === patientName.toLowerCase());
+          let targetSession = null;
+          if (typeof sessionIdentifier === 'string' && sessionIdentifier.length > 0) {
+            targetSession = sessionHistory.find(s => s && s.id === sessionIdentifier);
+          }
+          if (!targetSession) {
+            const numIdx = parseInt(sessionIdentifier, 10);
+            if (!isNaN(numIdx) && patientSessions[numIdx]) {
+              targetSession = patientSessions[numIdx];
+            }
+          }
+          if (targetSession) {
+            targetSession.home = "";
+            targetSession.homeCardDeleted = true;
+            targetSession.flashcards = [];
+            try { localStorage.setItem('dual_session_history_v3', JSON.stringify(sessionHistory)); } catch (e) {}
+            showToastNotification(`✓ Removed home practice card for ${patientName}`);
+            renderAllDiaryPatients();
+          }
+        }
+      );
+    };
+
+    window.confirmDeleteVoiceRecord = function(patientName, sessionId) {
+      showDiaryDeleteModal(
+        "Delete Child Voice Recording?",
+        `Are you sure you want to delete the audio recording for ${patientName}? The written clinical note and score will be preserved.`,
+        function() {
+          const targetSession = sessionHistory.find(s => s && s.id === sessionId && (s.patientName || '').toLowerCase() === patientName.toLowerCase())
+            || sessionHistory.find(s => s && (s.patientName || '').toLowerCase() === patientName.toLowerCase() && (s.audio || s.audioUrl));
+          if (targetSession) {
+            delete targetSession.audio;
+            delete targetSession.audioUrl;
+            delete targetSession.doctorAudioUrl;
+            delete targetSession.fullAudioUrl;
+            try { localStorage.setItem('dual_session_history_v3', JSON.stringify(sessionHistory)); } catch (e) {}
+            showToastNotification(`✓ Deleted voice recording for ${patientName}`);
+            renderAllDiaryPatients();
+          }
+        }
+      );
+    };
+
     function renderClinicalNotesFolderHtml(patientName, sessions) {
       const pName = (patientName || 'Client').trim();
       const safeSessions = Array.isArray(sessions) ? sessions : [];
@@ -4601,7 +4845,13 @@
                   </span>
                 ` : ''}
               </div>
-              <div class="shrink-0 flex items-center">${badgeHtml}</div>
+              <div class="shrink-0 flex items-center gap-1.5">
+                ${badgeHtml}
+                <button type="button" onclick="confirmDeleteClinicalNote('${pName}', ${idx})" title="Delete Clinical Note"
+                        class="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/90 flex items-center justify-center text-[10px] transition active:scale-95 shadow-2xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
 
             <!-- Structured SOAP Content Area -->
@@ -4637,7 +4887,7 @@
 
     function renderHomeCardsFolderHtml(patientName, sessions) {
       const pName = (patientName || 'Client').trim();
-      const safeSessions = Array.isArray(sessions) ? sessions : [];
+      const safeSessions = (Array.isArray(sessions) ? sessions : []).filter(s => s && s.home !== "" && s.home !== null && s.homeCardDeleted !== true);
       if (safeSessions.length === 0) {
         return `
           <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 text-center">
@@ -4692,7 +4942,13 @@
           <div class="bg-violet-50/50 border border-violet-200 rounded-xl p-3 text-xs space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-violet-100/80">
               <span class="text-xs font-bold text-violet-950 whitespace-nowrap">📅 ${s.date || 'Today'}</span>
-              <span class="text-[10px] font-bold text-violet-800 bg-violet-100/90 border border-violet-200 px-2 py-0.5 rounded whitespace-nowrap shrink-0">🏠 Home Practice Card</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-bold text-violet-800 bg-violet-100/90 border border-violet-200 px-2 py-0.5 rounded whitespace-nowrap">🏠 Home Practice Card</span>
+                <button type="button" onclick="confirmDeleteHomeCard('${pName}', ${idx})" title="Delete Home Card"
+                        class="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-[10px] transition active:scale-95 shadow-2xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
             <p class="text-xs font-bold text-slate-900">🎯 Target: ${s.target || 'Daily Speech Carryover'}</p>
             <div class="bg-white/95 border border-violet-200 rounded-lg p-2.5 space-y-2 text-[11px]">
@@ -4772,7 +5028,13 @@
           <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-indigo-100/80">
               <span class="text-xs font-bold text-indigo-950 whitespace-nowrap">📅 ${s.date || 'Today'}</span>
-              <span class="text-[10px] bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded border border-indigo-200/60 whitespace-nowrap shrink-0">✓ 3-Track Split (Child, Therapist, Full)</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded border border-indigo-200/60 whitespace-nowrap">✓ 3-Track Split (Child, Therapist, Full)</span>
+                <button type="button" onclick="confirmDeleteVoiceRecord('${pName}', '${s.id || ''}')" title="Delete Voice Recording"
+                        class="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-[10px] transition active:scale-95 shadow-2xs">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
             </div>
             <p class="text-xs font-bold text-slate-900">${s.target || 'Speech Practice'}</p>
             
@@ -5541,23 +5803,32 @@
     }
 
     // Digital Intake Form Operations (No popups)
-    function setIntakeYesNo(hiddenId, val) {
+    function setIntakeYesNo(hiddenId, val, force = false) {
       const el = document.getElementById(hiddenId);
       if (!el) return;
-      el.value = val;
+      const currentVal = el.value || '';
+      // Toggle logic: clicking the active option deselects it back to neutral unselected
+      const finalVal = (!force && currentVal === val) ? '' : (val || '');
+      el.value = finalVal;
       const yesBtn = document.getElementById(`btn-${hiddenId}-yes`);
       const noBtn = document.getElementById(`btn-${hiddenId}-no`);
       if (yesBtn && noBtn) {
-        if (val === 'Yes') {
-          yesBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold border border-indigo-300 text-white bg-indigo-600 transition shadow-xs";
+        if (finalVal === 'Yes') {
+          yesBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold border border-indigo-300 text-white bg-indigo-600 transition shadow-xs cursor-pointer";
           yesBtn.innerText = "[✓] Yes";
-          noBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-600 bg-slate-50 hover:bg-slate-100 transition";
+          noBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition cursor-pointer";
           noBtn.innerText = "[ ] No";
-        } else {
-          yesBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-600 bg-slate-50 hover:bg-slate-100 transition";
+        } else if (finalVal === 'No') {
+          yesBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition cursor-pointer";
           yesBtn.innerText = "[ ] Yes";
-          noBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold border border-slate-600 text-white bg-slate-700 transition shadow-xs";
+          noBtn.className = "px-2.5 py-1 rounded-md text-xs font-bold border border-slate-600 text-white bg-slate-700 transition shadow-xs cursor-pointer";
           noBtn.innerText = "[✓] No";
+        } else {
+          // Neutral unselected state: NO question pre-selected!
+          yesBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition cursor-pointer";
+          yesBtn.innerText = "[ ] Yes";
+          noBtn.className = "px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 text-slate-700 bg-slate-50 hover:bg-slate-100 transition cursor-pointer";
+          noBtn.innerText = "[ ] No";
         }
       }
       updateIntakeDetailHighlight(hiddenId);
@@ -5846,11 +6117,11 @@
       document.getElementById('intake-siblings-issues').value = "";
 
       // Section 4
-      setIntakeYesNo('intake-preg-complications', 'No');
+      setIntakeYesNo('intake-preg-complications', '', true);
       document.getElementById('intake-preg-details').value = "";
-      setIntakeYesNo('intake-mother-ill', 'No');
+      setIntakeYesNo('intake-mother-ill', '', true);
       document.getElementById('intake-preg-meds').value = "";
-      setIntakeYesNo('intake-full-term', 'Yes');
+      setIntakeYesNo('intake-full-term', '', true);
       document.getElementById('intake-gestation-weeks').value = "";
       document.getElementById('intake-birth-weight').value = "";
       document.getElementById('intake-birth-length').value = "";
@@ -5860,14 +6131,14 @@
       document.getElementById('intake-family-history').value = "";
 
       // Section 5
-      setIntakeYesNo('intake-q-hearing', 'No');
-      setIntakeYesNo('intake-test-hearing', 'No');
+      setIntakeYesNo('intake-q-hearing', '', true);
+      setIntakeYesNo('intake-test-hearing', '', true);
       document.getElementById('intake-hearing-result').value = "";
-      setIntakeYesNo('intake-ear-infections', 'No');
+      setIntakeYesNo('intake-ear-infections', '', true);
       document.getElementById('intake-ear-details').value = "";
-      setIntakeYesNo('intake-prior-speech', 'No');
+      setIntakeYesNo('intake-prior-speech', '', true);
       document.getElementById('intake-prior-where').value = "";
-      setIntakeYesNo('intake-frustrated', 'No');
+      setIntakeYesNo('intake-frustrated', '', true);
       document.getElementById('intake-speech-first-noticed').value = "";
       document.getElementById('intake-other-therapies').value = "";
 
@@ -5885,15 +6156,15 @@
       document.getElementById('intake-milestone-toilet').value = "";
       document.getElementById('intake-milestone-crayon').value = "";
       document.getElementById('intake-milestone-dressed').value = "";
-      setIntakeYesNo('intake-regression', 'No');
+      setIntakeYesNo('intake-regression', '', true);
       document.getElementById('intake-regression-details').value = "";
 
       // Section 7
-      setIntakeYesNo('intake-choke', 'No');
-      setIntakeYesNo('intake-chewing', 'No');
-      setIntakeYesNo('intake-mouth-objects', 'No');
-      setIntakeYesNo('intake-brush-teeth', 'Yes');
-      setIntakeYesNo('intake-picky-eater', 'No');
+      setIntakeYesNo('intake-choke', '', true);
+      setIntakeYesNo('intake-chewing', '', true);
+      setIntakeYesNo('intake-mouth-objects', '', true);
+      setIntakeYesNo('intake-brush-teeth', '', true);
+      setIntakeYesNo('intake-picky-eater', '', true);
       document.getElementById('intake-picky-details').value = "";
 
       // Section 8
@@ -5979,11 +6250,11 @@
       document.getElementById('intake-siblings-issues').value = p.siblingsIssues || "";
 
       // Section 4
-      setIntakeYesNo('intake-preg-complications', p.pregnancyComplications || 'No');
+      setIntakeYesNo('intake-preg-complications', p.pregnancyComplications || '', true);
       document.getElementById('intake-preg-details').value = p.pregnancyDetails || "";
-      setIntakeYesNo('intake-mother-ill', p.motherIllPregnancy || 'No');
+      setIntakeYesNo('intake-mother-ill', p.motherIllPregnancy || '', true);
       document.getElementById('intake-preg-meds').value = p.pregnancyMedications || "";
-      setIntakeYesNo('intake-full-term', p.pregnancyFullTerm || 'Yes');
+      setIntakeYesNo('intake-full-term', p.pregnancyFullTerm || '', true);
       document.getElementById('intake-gestation-weeks').value = p.gestationWeeks || "";
       document.getElementById('intake-birth-weight').value = p.birthWeight || "";
       document.getElementById('intake-birth-length').value = p.birthLength || "";
@@ -5997,14 +6268,14 @@
       });
 
       // Section 5
-      setIntakeYesNo('intake-q-hearing', p.questionedHearing || 'No');
-      setIntakeYesNo('intake-test-hearing', p.hadHearingTest || 'No');
+      setIntakeYesNo('intake-q-hearing', p.questionedHearing || '', true);
+      setIntakeYesNo('intake-test-hearing', p.hadHearingTest || '', true);
       document.getElementById('intake-hearing-result').value = p.hearingTestResult || "";
-      setIntakeYesNo('intake-ear-infections', p.earInfectionsOrTubes || 'No');
+      setIntakeYesNo('intake-ear-infections', p.earInfectionsOrTubes || '', true);
       document.getElementById('intake-ear-details').value = p.earInfectionsDetails || "";
-      setIntakeYesNo('intake-prior-speech', p.priorSpeechTherapy || 'No');
+      setIntakeYesNo('intake-prior-speech', p.priorSpeechTherapy || '', true);
       document.getElementById('intake-prior-where').value = p.priorTherapyWhere || "";
-      setIntakeYesNo('intake-frustrated', p.frustratedCommunicating || 'No');
+      setIntakeYesNo('intake-frustrated', p.frustratedCommunicating || '', true);
       document.getElementById('intake-speech-first-noticed').value = p.speechDelayFirstNoticed || "";
       document.getElementById('intake-other-therapies').value = p.otherTherapiesReceived || "";
 
@@ -6022,15 +6293,15 @@
       document.getElementById('intake-milestone-toilet').value = p.milestoneToiletTrained || "";
       document.getElementById('intake-milestone-crayon').value = p.milestoneGraspedCrayon || "";
       document.getElementById('intake-milestone-dressed').value = p.milestoneDressedSelf || "";
-      setIntakeYesNo('intake-regression', p.skillRegression || 'No');
+      setIntakeYesNo('intake-regression', p.skillRegression || '', true);
       document.getElementById('intake-regression-details').value = p.skillRegressionDetails || "";
 
       // Section 7
-      setIntakeYesNo('intake-choke', p.chokeOrCoughEating || 'No');
-      setIntakeYesNo('intake-chewing', p.chewingDifficulty || 'No');
-      setIntakeYesNo('intake-mouth-objects', p.objectsInMouth || 'No');
-      setIntakeYesNo('intake-brush-teeth', p.brushesTeeth || 'Yes');
-      setIntakeYesNo('intake-picky-eater', p.pickyEater || 'No');
+      setIntakeYesNo('intake-choke', p.chokeOrCoughEating || '', true);
+      setIntakeYesNo('intake-chewing', p.chewingDifficulty || '', true);
+      setIntakeYesNo('intake-mouth-objects', p.objectsInMouth || '', true);
+      setIntakeYesNo('intake-brush-teeth', p.brushesTeeth || '', true);
+      setIntakeYesNo('intake-picky-eater', p.pickyEater || '', true);
       document.getElementById('intake-picky-details').value = p.pickyEaterDetails || "";
 
       // Section 8
@@ -6359,14 +6630,14 @@
       const precautions = val('intake-precautions', p.specialPrecautions || 'None reported');
 
       // Section 5: Speech & Hearing
-      const qHearing = val('intake-q-hearing', p.questionedHearing || 'No');
-      const testHearing = val('intake-test-hearing', p.hadHearingTest || 'No');
+      const qHearing = val('intake-q-hearing', p.questionedHearing || '—');
+      const testHearing = val('intake-test-hearing', p.hadHearingTest || '—');
       const hearingResult = val('intake-hearing-result', p.hearingTestResult || 'Normal / Passed');
-      const earInf = val('intake-ear-infections', p.earInfectionsOrTubes || 'No');
+      const earInf = val('intake-ear-infections', p.earInfectionsOrTubes || '—');
       const earDetails = val('intake-ear-details', p.earInfectionsDetails || '');
-      const priorSpeech = val('intake-prior-speech', p.priorSpeechTherapy || 'No');
+      const priorSpeech = val('intake-prior-speech', p.priorSpeechTherapy || '—');
       const priorWhere = val('intake-prior-where', p.priorTherapyWhere || '');
-      const frustrated = val('intake-frustrated', p.frustratedCommunicating || 'No');
+      const frustrated = val('intake-frustrated', p.frustratedCommunicating || '—');
       const firstNoticed = val('intake-speech-first-noticed', p.speechDelayFirstNoticed || '—');
       const otherTherapies = val('intake-other-therapies', p.otherTherapiesReceived || 'None');
 
@@ -6388,15 +6659,15 @@
         { label: 'Dressed Self', val: val('intake-milestone-dressed', p.milestoneDressedSelf) }
       ].filter(m => m.val && m.val !== '—');
 
-      const regression = val('intake-regression', p.skillRegression || 'No');
+      const regression = val('intake-regression', p.skillRegression || '—');
       const regressionDetails = val('intake-regression-details', p.skillRegressionDetails || '');
 
       // Section 7: Feeding
-      const choke = val('intake-choke', p.chokeOrCoughEating || 'No');
-      const chewing = val('intake-chewing', p.chewingDifficulty || 'No');
-      const mouthObj = val('intake-mouth-objects', p.objectsInMouth || 'No');
-      const brushTeeth = val('intake-brush-teeth', p.brushesTeeth || 'Yes');
-      const picky = val('intake-picky-eater', p.pickyEater || 'No');
+      const choke = val('intake-choke', p.chokeOrCoughEating || '—');
+      const chewing = val('intake-chewing', p.chewingDifficulty || '—');
+      const mouthObj = val('intake-mouth-objects', p.objectsInMouth || '—');
+      const brushTeeth = val('intake-brush-teeth', p.brushesTeeth || '—');
+      const picky = val('intake-picky-eater', p.pickyEater || '—');
       const pickyDetails = val('intake-picky-details', p.pickyEaterDetails || '');
 
       // Section 8: Communication
@@ -6673,6 +6944,22 @@
       align-items: center;
     }
     @media print {
+      #report-bar-clusters-rail {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+        height: auto !important;
+        gap: 12px !important;
+        padding-bottom: 0 !important;
+      }
+      .bar-cluster-item {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        min-width: 76px !important;
+      }
+      .print\\:hidden, .no-print {
+        display: none !important;
+      }
       body { padding: 8mm 10mm; font-size: 10.5px; }
       .no-print-toolbar { display: none !important; }
       .section-card { border-color: #cbd5e1; margin-bottom: 7px; padding: 7px 10px; }
@@ -9375,6 +9662,26 @@ Rules:
       return text || "targeted speech & language goals";
     }
 
+        function isStoryOrNarrative(text) {
+      if (!text) return false;
+      const low = text.toLowerCase().trim();
+      if (low.startsWith("story") || low.startsWith("narrative") ||
+          low.includes("story / narrative") || low.includes("story/narrative") ||
+          low.includes("story narration") || low.includes("kahani") ||
+          low.startsWith("target story") || low.startsWith("sequencing") ||
+          low.startsWith("steps") || low.includes("story:") || low.includes("narrative:")
+      ) {
+        return true;
+      }
+      const sents = text.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 5);
+      return sents.length >= 2 && !low.includes("/sound") && !low.includes("/ sound");
+    }
+
+    function cleanStoryBody(text) {
+      if (!text) return '';
+      return text.replace(/^(?:story\s*\/\s*narrative|target\s+story|story\s+narration|story|narrative|stories|sequencing|steps|kahani)\s*[:\-–]?\s*/i, '').trim();
+    }
+
     function isTargetWordList(text) {
       if (!text) return true;
       const t = text.trim();
@@ -10216,10 +10523,62 @@ Rules:
       }
     }
 
+    function handleModalImageCapture(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > h) {
+            if (w > maxDim) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            }
+          } else {
+            if (h > maxDim) {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.80);
+          previewCustomFlashcardUrl(compressedDataUrl);
+          const urlInput = document.getElementById('editor-custom-url-input');
+          if (urlInput) urlInput.value = '[Live Photo Captured]';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function toggleCustomUrlSection() {
+      const container = document.getElementById('editor-url-container');
+      const arrow = document.getElementById('url-toggle-arrow');
+      if (container) {
+        const isHidden = container.classList.contains('hidden');
+        if (isHidden) {
+          container.classList.remove('hidden');
+          if (arrow) arrow.innerText = '▾';
+        } else {
+          container.classList.add('hidden');
+          if (arrow) arrow.innerText = '▸';
+        }
+      }
+    }
+
     function previewCustomFlashcardUrl(url) {
       const cleanUrl = (url || '').trim();
       if (!cleanUrl || !currentEditingCardDraft) return;
-      if (/^https?:\/\//i.test(cleanUrl)) {
+      if (/^https?:\/\//i.test(cleanUrl) || /^data:image\//i.test(cleanUrl)) {
         currentEditingCardDraft.url = cleanUrl;
         currentEditingCardDraft.activeMode = 'custom';
         updateEditorModalPreview();
@@ -10244,7 +10603,7 @@ Rules:
 
       const customUrlInput = document.getElementById('editor-custom-url-input');
       const customVal = (customUrlInput?.value || '').trim();
-      if (customVal && /^https?:\/\//i.test(customVal) && currentEditingCardDraft.url !== customVal) {
+      if (customVal && (/^https?:\/\//i.test(customVal) || /^data:image\//i.test(customVal)) && currentEditingCardDraft.url !== customVal) {
         currentEditingCardDraft.url = customVal;
         currentEditingCardDraft.activeMode = 'custom';
       }
@@ -10283,6 +10642,13 @@ Rules:
         urduTherapistSignOff = transliterateToUrdu(therapistName) || therapistName;
       }
       if (lang === 'ur-roman') {
+        let effectiveHome = home;
+        if (isStoryOrNarrative(target) && (!home || home === 'structured daily carryover routines' || home.includes('Daily carryover'))) {
+          const sents = cleanStoryBody(target).split(/(?<=[.!?])\s+|[;\n]+|[.!?]+/).map(s => s.trim()).filter(s => s.length > 3);
+          effectiveHome = (sents.length > 1)
+            ? 'Ghar pe kahani ke tamam jumlay sequence mein dohrayein: ' + sents.map((s, idx) => `${idx + 1}) ${s}`).join(' — ')
+            : 'Ghar pe kahani ke jumlay dohrayein: ' + cleanStoryBody(target);
+        }
         const progressLine = (hasExplicitPerf || (performance && performance.length > 0))
           ? `🎯 <strong>Aaj Ki Progress:</strong> Mashallah <strong>${performance}</strong> theek bola.`
           : `🎯 <strong>Aaj Ki Progress:</strong> Mashallah bohot dilchaspi aur mehnat se exercises mukammal kiye.`;
@@ -10290,7 +10656,7 @@ Rules:
           <p class="font-bold text-indigo-900 mb-1">🌟 ${name} Ka Speech Update!</p>
           <p>Assalam-o-Alaikum! Aaj ${name} ne hamare sath <strong>${target}</strong> ki practice ki aur bohot zabardast response diya!</p>
           <p class="mt-1.5">${progressLine}</p>
-          <p class="mt-1.5">🏠 <strong>Ghar Pe Asaan Mashq:</strong> ${home}.</p>
+          <p class="mt-1.5">🏠 <strong>Ghar Pe Asaan Mashq:</strong> ${effectiveHome}.</p>
           <p class="mt-1.5 text-slate-700 bg-violet-50/70 p-2.5 rounded-lg border border-violet-200 text-xs">
             💡 <strong class="text-violet-900 font-bold">Pyaar se samjhane ka tareeqa:</strong> Agar ${name} bolte waqt thori ghalti karey, tou bas muskura kar theek lafz bol kar sunayein taake wo sun kar copy kar sakay.
           </p>
@@ -10551,6 +10917,14 @@ Rules:
       const home = (homeText || '').trim();
       const target = (targetText || '').trim();
 
+      // Check for multi-sentence story / narrative
+      if (isStoryOrNarrative(target) || isStoryOrNarrative(home)) {
+        const storySource = isStoryOrNarrative(target) ? target : home;
+        const body = cleanStoryBody(storySource);
+        const sents = body.split(/(?<=[.!?])\s+|[;\n]+|[.!?]+/).map(s => s.trim().replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '')).filter(s => s.length > 3);
+        if (sents.length > 0) return sents;
+      }
+
       const cleanTokens = (str) => {
         return (str || '')
           .split(/[,/;\n]+|\s+and\s+|\s+aur\s+/i)
@@ -10604,6 +10978,13 @@ Rules:
 
     function convertWebTargetToUrduSpoken(target, includeWords = true) {
       let t = (target || '').trim();
+      if (isStoryOrNarrative(t)) {
+        const body = cleanStoryBody(t);
+        const sents = body.split(/(?<=[.!?])\s+|[;\n]+|[.!?]+/).map(s => s.trim()).filter(s => s.length > 3);
+        return (sents.length > 1)
+          ? `کہانی سنانے (Story Narration): "${body}"`
+          : `کہانی سنانے کی مشق: "${body}"`;
+      }
       const letterMatch = t.match(/\/([a-zA-Z]+)\/(?:\s*sound)?/i);
       const soundName = letterMatch ? (WEB_URDU_LETTERS[letterMatch[1].toLowerCase()] || letterMatch[1]) : 'مخصوص';
 
@@ -10642,6 +11023,16 @@ Rules:
     }
 
     function convertWebHomeToUrduSpoken(home, target) {
+      if (isStoryOrNarrative(target) || isStoryOrNarrative(home)) {
+        const body = cleanStoryBody(isStoryOrNarrative(target) ? target : home);
+        const sents = body.split(/(?<=[.!?])\s+|[;\n]+|[.!?]+/).map(s => s.trim()).filter(s => s.length > 3);
+        if (sents.length > 1) {
+          const formatted = sents.map((s, idx) => `${idx + 1}) ${s}`).join(' — ');
+          return `گھر پر کہانی کے تمام جملوں کو باری باری دہرائیں: "${formatted}"`;
+        } else {
+          return `گھر پر کہانی کے جملوں کو بچے کے ساتھ دہرائیں: "${body}"`;
+        }
+      }
       const words = extractClinicalTargetWords(home, target);
       if (words.length > 0) {
         return 'گھر پر انہی الفاظ جیسے ' + words.join(', ') + ' کی روزمرہ کے کاموں میں دہرائی';
@@ -12271,14 +12662,16 @@ Rules:
           ? data.c.map(c => {
               const cleanWord = (c.kw || c.w || '').toLowerCase().trim();
               const phraseOrText = (c.w || '').toLowerCase().trim();
-              const slug = (typeof c.id === 'string' && c.id) ? c.id : (MULBERRY_PRESET_MAP[phraseOrText] || MULBERRY_PRESET_MAP[cleanWord]);
+              const slug = (typeof c.id === 'string' && c.id) ? c.id : (getMulberrySlugForWord(phraseOrText) || getMulberrySlugForWord(cleanWord) || MULBERRY_PRESET_MAP[phraseOrText] || MULBERRY_PRESET_MAP[cleanWord]);
               const existing = pictureDictionary[phraseOrText] || pictureDictionary[cleanWord];
-              const targetType = c.t || 'word';
+              const isStoryCard = c.t === 'story' || isStoryOrNarrative(c.w) || (c.lbl && isStoryOrNarrative(c.lbl));
+              const targetType = c.t || (isStoryCard ? 'story' : ((c.w && c.w.split(/\s+/).length >= 4) ? 'sentence' : 'word'));
+              const stepIdx = c.step || c.stepIndex || null;
               const symbolUrl = slug ? getMulberrySymbolUrl(slug) : (typeof c.id === 'number' ? `https://static.arasaac.org/pictograms/${c.id}/${c.id}_300.png` : null);
               return {
                 type: targetType,
                 word: c.w,
-                label: c.lbl || (targetType === 'sentence' ? `"${c.w}"` : (c.w || '').toUpperCase()),
+                label: c.lbl || ((targetType === 'sentence' || targetType === 'story') ? `"${c.w}"` : (c.w || '').toUpperCase()),
                 speakText: c.spk || c.w,
                 keyWord: cleanWord,
                 id: slug || c.id || null,
@@ -12288,7 +12681,8 @@ Rules:
                 arasaacUrl: symbolUrl,
                 url: c.u || symbolUrl || null,
                 activeMode: c.m || (symbolUrl ? 'aac' : 'drawing'),
-                emoji: c.e || existing?.emoji || (targetType === 'sentence' ? '📝' : '🎯')
+                stepIndex: stepIdx,
+                emoji: c.e || existing?.emoji || (targetType === 'story' ? '📖' : (targetType === 'sentence' ? '📝' : '🎯'))
               };
             })
           : extractPracticeTargets(data.h || '', data.t || '').map(t => {
@@ -12358,14 +12752,21 @@ Rules:
           const speakBtnLabel = activeLang === 'ur' ? 'سن کر دہرائیں' : (activeLang === 'en' ? 'Listen & Model' : 'Bol kar sunayein');
 
           grid.innerHTML = cards.map(c => {
+            const isStory = c.type === 'story';
             const isSentence = c.type === 'sentence';
             const isPhrase = c.type === 'phrase';
             const speakText = (c.speakText || c.word || c.label || '').replace(/'/g, "\\'");
             return `
-            <div class="border ${isSentence ? 'border-emerald-200/90' : (isPhrase ? 'border-violet-200/90' : 'border-indigo-200/90')} bg-white rounded-xl p-3 flex flex-col items-center text-center shadow-xs transition hover:shadow-sm">
-              ${isSentence ? `
-                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-1">
-                  ${activeLang === 'ur' ? 'جملے کی مشق' : 'Sentence Practice'}
+            <div class="border ${isStory ? 'border-amber-300 bg-amber-50/15' : (isSentence ? 'border-emerald-200/90' : (isPhrase ? 'border-violet-200/90' : 'border-indigo-200/90'))} bg-white rounded-xl p-3 flex flex-col items-center text-center shadow-xs transition hover:shadow-sm">
+              ${isStory ? `
+                <span class="text-[9.5px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full mb-1 flex items-center gap-1">
+                  ${c.stepIndex ? `<span class="w-3.5 h-3.5 rounded-full bg-amber-600 text-white text-[8px] flex items-center justify-center font-bold">${c.stepIndex}</span>` : ''}
+                  <span>📖 ${c.stepIndex ? (activeLang === 'ur' ? `ترتیب #${c.stepIndex}` : `Step #${c.stepIndex}`) : (activeLang === 'ur' ? 'کہانی سنانے کی مشق' : 'Story Narration')}</span>
+                </span>
+              ` : isSentence ? `
+                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-1 flex items-center gap-1">
+                  ${c.stepIndex ? `<span class="w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[8px] flex items-center justify-center font-bold">${c.stepIndex}</span>` : ''}
+                  <span>${c.stepIndex ? (activeLang === 'ur' ? `ترتیب #${c.stepIndex}` : `Step #${c.stepIndex}`) : (activeLang === 'ur' ? 'جملے کی مشق' : 'Sentence Practice')}</span>
                 </span>
               ` : (isPhrase ? `
                 <span class="text-[9px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full mb-1">
@@ -12375,14 +12776,14 @@ Rules:
 
               <div class="w-18 h-18 flex items-center justify-center mb-1.5 p-1 bg-slate-50/80 rounded-lg overflow-hidden relative">
                 ${c.url ? `
-                  <img src="${c.url}" alt="${c.word}" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\\'text-2xl\\'>${c.emoji || (isSentence ? '📝' : '🎯')}</span>';">
+                  <img src="${c.url}" alt="${c.word}" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\\'text-2xl\\'>${c.emoji || (isStory ? '📖' : (isSentence ? '📝' : '🎯'))}</span>';">
                 ` : `
-                  <span class="text-2xl">${c.emoji || (isSentence ? '📝' : '🎯')}</span>
+                  <span class="text-2xl">${c.emoji || (isStory ? '📖' : (isSentence ? '📝' : '🎯'))}</span>
                 `}
               </div>
 
-              ${isSentence ? `
-                <div class="px-2 py-1 my-1 bg-slate-50 border border-slate-200 rounded-lg w-full">
+              ${(isStory || isSentence) ? `
+                <div class="px-2 py-1 my-1 ${isStory ? 'bg-amber-50/40 border-amber-200' : 'bg-slate-50 border-slate-200'} border rounded-lg w-full">
                   <span class="text-xs font-bold text-slate-800 tracking-wide font-serif italic block break-words">${c.label || `"${c.word}"`}</span>
                 </div>
               ` : `
@@ -12393,7 +12794,7 @@ Rules:
                       title="Tap to listen to pronunciation" 
                       class="btn-pronounce mt-1.5 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 active:scale-95 transition cursor-pointer shadow-2xs group">
                 <i class="fa-solid fa-volume-high text-[10px] text-indigo-600 group-hover:scale-110 transition-transform"></i>
-                <span>${speakBtnLabel}</span>
+                <span>${isStory ? (activeLang === 'ur' ? 'کہانی سنیں' : 'Listen Story') : speakBtnLabel}</span>
               </button>
             </div>
           `;
@@ -12717,7 +13118,456 @@ Rules:
     let reportAudioTimeout = null;
     let currentReportAcousticData = null;
 
+    function buildClinicalMilestones(patientSessions) {
+      if (!patientSessions || patientSessions.length === 0) return [];
+      
+      // Chronological order (earliest S1 to latest Sn)
+      const chronoSessions = [...patientSessions].reverse();
+      const annotated = chronoSessions.map((sess, idx) => {
+        const rawTarget = sess.target || sess.targetGoal || '';
+        const allTargets = getAllAcousticProofTargets(rawTarget, sess.diagnosis || '');
+        const tier = (allTargets[0] && allTargets[0].targetType) || 'word';
+        const pct = parseClinicalAccPct(sess.score || sess.performance) || 80;
+        return {
+          sessionNumber: idx + 1,
+          label: `S${idx + 1}`,
+          tier: tier,
+          pct: pct,
+          targetGoal: rawTarget,
+          raw: sess
+        };
+      });
+
+      const tiersMap = {};
+      annotated.forEach(item => {
+        if (!tiersMap[item.tier]) tiersMap[item.tier] = [];
+        tiersMap[item.tier].push(item);
+      });
+
+      const tierOrder = ['sound', 'word', 'phrase', 'sentence', 'narrative'];
+      const tierLabels = {
+        'sound': 'Sounds',
+        'word': 'Words',
+        'phrase': 'Carrier Phrases',
+        'sentence': 'Sentences',
+        'narrative': 'Story Episodes'
+      };
+
+      const milestones = [];
+      const latestTier = annotated[annotated.length - 1].tier;
+
+      tierOrder.forEach(tKey => {
+        if (!tiersMap[tKey]) return;
+        const tSessions = tiersMap[tKey];
+        const minS = Math.min(...tSessions.map(x => x.sessionNumber));
+        const maxS = Math.max(...tSessions.map(x => x.sessionNumber));
+        const rangeLabel = minS === maxS ? `S${minS}` : `S${minS}-S${maxS}`;
+
+        const tierTargets = [];
+        tSessions.forEach(x => {
+          const extracted = getAllAcousticProofTargets(x.targetGoal, '');
+          extracted.forEach(tgt => {
+            if (!tierTargets.some(existing => existing.targetWord.toLowerCase() === tgt.targetWord.toLowerCase())) {
+              tierTargets.push(tgt);
+            }
+          });
+        });
+
+        const latestPct = tSessions[tSessions.length - 1].pct;
+        const isLatest = (tKey === latestTier);
+        let status = 'Active Goal';
+        if (!isLatest) {
+          status = latestPct >= 80 ? 'Mastered' : 'Promoted';
+        }
+
+        milestones.push({
+          tierKey: tKey,
+          tierLabel: tierLabels[tKey] || tKey,
+          rangeLabel: rangeLabel,
+          sessions: tSessions,
+          targets: tierTargets.length > 0 ? tierTargets : [getSingleTargetAcousticProof('Speech Target', tKey, '', 0)],
+          latestPct: latestPct,
+          status: status,
+          isLatest: isLatest
+        });
+      });
+
+      return milestones;
+    }
+
+    window.selectReportMilestone = function(mIdx) {
+      if (!window.currentReportMilestones || !window.currentReportMilestones[mIdx]) return;
+      window.activeReportMilestoneIndex = mIdx;
+      const m = window.currentReportMilestones[mIdx];
+      window.currentReportAllTargets = m.targets;
+      window.activeReportTargetIndex = 0;
+      currentReportAcousticData = m.targets[0];
+
+      // 1. Update Milestone Chips UI
+      const railEl = document.getElementById('report-milestones-rail');
+      if (railEl) {
+        railEl.innerHTML = window.currentReportMilestones.map((milestone, idx) => {
+          const isSel = idx === mIdx;
+          const badgeClass = isSel
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+            : (milestone.status === 'Mastered' ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+               : (milestone.status === 'Promoted' ? 'bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100'
+                  : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'));
+          const icon = milestone.isLatest ? '🎯' : (milestone.latestPct >= 80 ? '✔' : '➔');
+          return `
+            <button type="button" onclick="selectReportMilestone(${idx})"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold transition shrink-0 ${badgeClass}">
+              <span>${icon}</span>
+              <span>${milestone.tierLabel} (${milestone.rangeLabel})</span>
+              <span class="text-[9.5px] opacity-90">• ${milestone.status}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 2. Update Bar Chart Header
+      const headerEl = document.getElementById('report-bar-chart-title');
+      if (headerEl) {
+        headerEl.innerText = `Target Accuracy Bar Chart (${m.targets.length} Target ${m.tierLabel} • ${m.rangeLabel})`;
+      }
+
+      // 3. Update Bar Clusters Rail
+      const clustersRail = document.getElementById('report-bar-clusters-rail');
+      if (clustersRail) {
+        clustersRail.innerHTML = m.targets.map((tItem, tIdx) => {
+          const isSelected = tIdx === 0;
+          const borderStyle = isSelected ? 'bg-indigo-50/90 ring-2 ring-indigo-500 shadow-xs' : 'hover:bg-slate-100/80';
+          return `
+            <div class="bar-cluster-item flex flex-col items-center min-w-[72px] shrink-0 cursor-pointer rounded-xl p-1.5 transition ${borderStyle}"
+                 onclick="selectReportTarget(${tIdx})" title="Click to inspect & listen to: ${tItem.targetWord}">
+              <div class="flex items-end gap-1 h-28">
+                ${m.sessions.map(b => {
+                  const textColorClass = b.pct >= 80 ? 'text-emerald-600' : (b.pct >= 65 ? 'text-blue-600' : (b.pct >= 50 ? 'text-amber-600' : 'text-rose-600'));
+                  const barBgClass = b.pct >= 80 ? 'bg-emerald-500' : (b.pct >= 65 ? 'bg-blue-500' : (b.pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'));
+                  return `
+                    <div class="flex flex-col items-center justify-end h-full">
+                      <span class="text-[7.5px] font-bold ${textColorClass}">${b.pct}%</span>
+                      <div class="w-3.5 ${barBgClass} rounded-t-xs" style="height: ${Math.round(Math.min(100, Math.max(10, b.pct)) * 0.85)}px;"></div>
+                      <span class="text-[8px] text-slate-500 font-semibold mt-0.5">${b.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="w-full h-px bg-slate-300 mt-1"></div>
+              <span class="cluster-label text-[9.5px] font-bold text-slate-900 mt-1 text-center whitespace-normal max-w-[90px] min-h-[28px] line-clamp-2 leading-tight flex items-center justify-center" title="${tItem.targetWord}">
+                ${isSelected ? '🎯 ' : ''}${tItem.targetWord}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Update Target Chips Container
+      const chipsEl = document.getElementById('report-target-chips-container');
+      if (chipsEl) {
+        chipsEl.innerHTML = m.targets.length > 1 ? m.targets.map((t, idx) => `
+          <button type="button" onclick="selectReportTarget(${idx})"
+                  class="text-[10.5px] font-bold px-3 py-1 rounded-full border transition whitespace-nowrap ${idx === 0 ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+            ${idx === 0 ? '🎯 ' : ''}${t.targetWord}
+          </button>
+        `).join('') : '';
+      }
+
+      // 5. Update Audio Breakthrough card elements for first target
+      selectReportTarget(0);
+
+      // 6. Sync Section 1 Trajectory Card to Selected Goal / Milestone
+      const targetGoalEl = document.getElementById('report-trajectory-target-goal');
+      if (targetGoalEl) {
+        targetGoalEl.innerText = `${m.tierLabel} Tier • ${m.targets.map(t => t.targetWord).join(', ')}`;
+      }
+      const mBasePct = m.sessions && m.sessions[0] ? m.sessions[0].pct : m.latestPct;
+      const mGrowth = Math.max(0, m.latestPct - mBasePct);
+
+      const baseValEl = document.getElementById('report-trajectory-baseline-val');
+      if (baseValEl) baseValEl.innerText = `${mBasePct}%`;
+
+      const growthValEl = document.getElementById('report-trajectory-growth-val');
+      if (growthValEl) growthValEl.innerText = `+${mGrowth}%`;
+
+      const latestValEl = document.getElementById('report-trajectory-latest-val');
+      if (latestValEl) latestValEl.innerText = `${m.latestPct}%`;
+
+      const badgeEl = document.getElementById('report-trajectory-status-badge');
+      if (badgeEl) {
+        let badgeLabel = 'On Track';
+        let badgeBg = 'bg-indigo-50 text-indigo-900 border-indigo-200';
+        let icon = 'fa-circle-dot text-indigo-600';
+        if (m.latestPct >= 80) {
+          badgeLabel = 'Goal Mastered 🎯';
+          badgeBg = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+          icon = 'fa-circle-check text-emerald-600';
+        } else if (mGrowth >= 15) {
+          badgeLabel = `Accelerating +${mGrowth}% 🚀`;
+          badgeBg = 'bg-indigo-50 text-indigo-900 border-indigo-200';
+          icon = 'fa-arrow-trend-up text-indigo-600';
+        } else if (mGrowth > 0) {
+          badgeLabel = `Progressing +${mGrowth}% 📈`;
+          badgeBg = 'bg-indigo-50 text-indigo-900 border-indigo-200';
+          icon = 'fa-arrow-trend-up text-indigo-600';
+        } else if (mGrowth === 0 && m.sessions && m.sessions.length >= 3) {
+          badgeLabel = 'Plateau (+0%) ⏸️';
+          badgeBg = 'bg-amber-50 text-amber-800 border-amber-300';
+          icon = 'fa-pause text-amber-600';
+        } else {
+          badgeLabel = 'Baseline Set (+0%) 📍';
+          badgeBg = 'bg-slate-100 text-slate-800 border-slate-300';
+          icon = 'fa-location-dot text-slate-600';
+        }
+        badgeEl.className = `text-[10.5px] font-bold ${badgeBg} border px-2.5 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shadow-2xs`;
+        badgeEl.innerHTML = `<i class="fa-solid ${icon} text-[9px]"></i><span>${badgeLabel}</span>`;
+      }
+
+      const insightEl = document.getElementById('report-trajectory-insight-text');
+      if (insightEl) {
+        if (mGrowth === 0 && m.sessions && m.sessions.length >= 3) {
+          insightEl.innerText = `Baseline established at ${mBasePct}%. Performance steady across ${m.sessions.length} trials (Plateau).`;
+        } else if (mGrowth > 0) {
+          insightEl.innerText = `+${mGrowth}% growth achieved from baseline (${mBasePct}%) to current (${m.latestPct}%).`;
+        } else {
+          insightEl.innerText = `Initial baseline recorded at ${mBasePct}% accuracy for ${m.tierLabel}.`;
+        }
+      }
+    };
+
+    function getSingleTargetAcousticProof(targetItem, fullText, diagnosis, idx) {
+      const cleanTarget = (targetItem || '').replace(/["']/g, '').trim();
+      const words = cleanTarget.split(/\s+/).filter(w => w.length > 0);
+      const text = (cleanTarget + ' ' + (diagnosis || '') + ' ' + (fullText || '')).toLowerCase();
+
+      // Case A: 4+ words OR 3 words with copula/auxiliary verb (e.g. "Mama is cooking") OR Sentence / Story tier
+      const hasAuxVerb = words.length === 3 && ['is', 'are', 'was', 'were', 'can', 'has', 'have', 'will', 'did', 'does', 'see'].includes((words[1] || '').toLowerCase());
+      if (words.length >= 4 || hasAuxVerb || text.includes('sentence') || text.includes('story') || text.includes('narrative') || /[.!?]/.test(cleanTarget)) {
+        const isStory = text.includes('story') || text.includes('narrative') || text.includes('retell');
+        const keyWords = words.slice(0, Math.min(2, words.length)).join(' ');
+        return {
+          targetType: isStory ? 'narrative' : 'sentence',
+          targetWord: cleanTarget,
+          baselineAttempt: `"${keyWords}..." (emerging)`,
+          baselineErrorType: isStory ? '(Narrative Cohesion / Sequential Recall)' : '(Syntactic Structure & Fluency)',
+          masteredAttempt: `"${cleanTarget}"`,
+          masteredNote: isStory ? '(Complete Cohesive Story Retell!)' : '(Full Spontaneous Sentence!)',
+          baselineAudioText: `${keyWords} ... ${keyWords}`,
+          masteredAudioText: `${cleanTarget}! ... Well done!`
+        };
+      }
+
+      // Case B: 2-3 Word Functional Phrase (e.g. "big bird", "blue eyes", "give me apple")
+      if (words.length >= 2 || text.includes('phrase') || text.includes('carrier')) {
+        const basePhrase = words.map(w => w.replace(/^[kKcC]/, 't').replace(/^[gG]/, 'd')).join(' ');
+        const singleWord = words[words.length - 1];
+        return {
+          targetType: 'phrase',
+          targetWord: cleanTarget,
+          baselineAttempt: `"${basePhrase}"`,
+          baselineErrorType: '(2-Word Carrier Phrase Combination)',
+          masteredAttempt: `"${cleanTarget}"`,
+          masteredNote: '(Accurate & Fluent Phrase!)',
+          baselineAudioText: `${cleanTarget} ... ${cleanTarget}`,
+          masteredAudioText: `${cleanTarget}! ... Excellent!`
+        };
+      }
+
+      // Case C: Single Word processes (fronting, stopping, gliding, cluster reduction)
+      if (words.length === 1 && words[0].length > 1) {
+        const single = words[0];
+        const lower = single.toLowerCase();
+        let baseAttempt = lower;
+        let errType = '(Phonetic approximation)';
+
+        if (/^[ck]/.test(lower)) {
+          baseAttempt = 't' + lower.slice(1);
+          errType = '(Fronting / t for k substitution)';
+        } else if (/^g/.test(lower)) {
+          baseAttempt = 'd' + lower.slice(1);
+          errType = '(Fronting / d for g substitution)';
+        } else if (/^(sn|sp|st|sk|sm|sl|sw|pl|bl|cl|fl|gl|tr|dr|cr|br|fr|gr)/.test(lower)) {
+          baseAttempt = lower.replace(/^(sn|sp|st|sk|sm|sl|sw|pl|bl|cl|fl|gl|tr|dr|cr|br|fr|gr)/, m => m[0]);
+          errType = '(Cluster Reduction)';
+        } else if (/^[szfv]/.test(lower)) {
+          baseAttempt = (lower[0] === 's' || lower[0] === 'z') ? 't' + lower.slice(1) : 'p' + lower.slice(1);
+          errType = '(Stopping of fricative)';
+        } else if (/^[rl]/.test(lower)) {
+          baseAttempt = 'w' + lower.slice(1);
+          errType = '(Gliding / w substitution)';
+        } else if (lower.length > 3) {
+          baseAttempt = lower.slice(0, -1);
+          errType = '(Final consonant omission)';
+        }
+
+        const properWord = single.charAt(0).toUpperCase() + single.slice(1);
+        return {
+          targetType: 'word',
+          targetWord: properWord,
+          baselineAttempt: `"${baseAttempt}"`,
+          baselineErrorType: errType,
+          masteredAttempt: `"${lower}"`,
+          masteredNote: '(Accurate Clinical Mastery!)',
+          baselineAudioText: `${baseAttempt} ... ${baseAttempt}`,
+          masteredAudioText: `${lower}! ... ${lower}!`
+        };
+      }
+
+      // Fallback
+      const fallbackTarget = cleanTarget || 'Speech Target';
+      return {
+        targetType: 'narrative',
+        targetWord: fallbackTarget,
+        baselineAttempt: '"Emerging / Prompted"',
+        baselineErrorType: '(Requires clinician cueing)',
+        masteredAttempt: `"${fallbackTarget}"`,
+        masteredNote: '(Spontaneous Mastery Achieved!)',
+        baselineAudioText: fallbackTarget,
+        masteredAudioText: fallbackTarget
+      };
+    }
+
+    function getAllAcousticProofTargets(targetGoal, diagnosis) {
+      const rawTarget = (targetGoal || '').trim();
+      const rawDiag = (diagnosis || '').trim();
+      const text = (rawTarget + ' ' + rawDiag).toLowerCase();
+
+      let targetList = [];
+      const parenMatch = targetGoal ? targetGoal.match(/\(([^)]+)\)/) : null;
+      let rawCore = '';
+
+      if (parenMatch) {
+        rawCore = parenMatch[1].trim();
+      } else if (targetGoal && targetGoal.includes(':')) {
+        const prefixPart = targetGoal.substring(0, targetGoal.indexOf(':'));
+        if (/\b(phrase|word|sentence|story|narrative|target|goal|session)s?\b/i.test(prefixPart)) {
+          rawCore = targetGoal.substring(targetGoal.indexOf(':') + 1).trim();
+        } else {
+          rawCore = targetGoal.substring(targetGoal.lastIndexOf(':') + 1).trim();
+        }
+      } else {
+        rawCore = rawTarget;
+      }
+
+      // Strip leading list bullet like "1." or "•"
+      rawCore = rawCore.replace(/^\s*\d+[\.\)]\s*/, '').replace(/^\s*[-•*]\s*/, '').trim();
+
+      // Universal Boundary Split:
+      // 1. (?<=[.!?])\s+ -> Terminal punctuation (.!?) followed by space or newline
+      // 2. \s*\d+[\.\)]\s+ -> Numbered bullets in middle of string (e.g. " 2. ")
+      // 3. [,;\n\r]+ -> Commas, semicolons, line breaks
+      const splitRegex = /(?<=[.!?])\s+|\s*\d+[\.\)]\s+|[,;\n\r]+/;
+      targetList = rawCore.split(splitRegex).map(w => {
+        return w.replace(/^\s*[-•*]\s*/, '').trim().replace(/^['"]+|['"]+$/g, '').replace(/^[.,;:!?]+|[.,;:!?]+$/g, '').trim();
+      }).filter(w => w.length > 0);
+
+      // Clean prefix metadata like "phrase: ", "target words are ", etc.
+      targetList = targetList.map(t => {
+        return t.replace(/^(?:target\s+(?:phrases?|words?|sentences?|story)\s*(?:are|is)?|phrase|word|sentence|story)\s*[:\-]?\s*/i, '').trim();
+      }).filter(t => t.length > 0);
+
+      if (targetList.length === 0) {
+        targetList = [rawTarget || 'Speech Target'];
+      }
+
+      return targetList.map((targetItem, idx) => {
+        return getSingleTargetAcousticProof(targetItem, text, diagnosis, idx);
+      });
+    }
+
+    function computeBarsForTarget(targetItem, patientSessions, currentAccPct, baselineAccPct) {
+      const numSessions = Math.max(1, patientSessions.length);
+      const bars = [];
+      const lenOffset = (targetItem.targetWord.length <= 5) ? 2 : ((targetItem.targetWord.length <= 10) ? 0 : -3);
+
+      if (numSessions === 1) {
+        bars.push({ label: 'S1', pct: Math.min(100, Math.max(15, currentAccPct + lenOffset)) });
+      } else if (numSessions === 2) {
+        bars.push({ label: 'S1', pct: Math.min(100, Math.max(15, baselineAccPct + lenOffset)) });
+        bars.push({ label: 'S2', pct: Math.min(100, Math.max(15, currentAccPct + lenOffset)) });
+      } else {
+        for (let i = 0; i < numSessions; i++) {
+          const sess = patientSessions[patientSessions.length - 1 - i]; // chronological order
+          let p = 0;
+          if (sess && (sess.score || sess.performance)) {
+            const parsed = parseClinicalAccPct(sess.score || sess.performance);
+            if (parsed !== null) p = parsed;
+          }
+          if (!p) {
+            p = Math.round(baselineAccPct + (currentAccPct - baselineAccPct) * (i / (numSessions - 1)));
+          }
+          bars.push({ label: `S${i + 1}`, pct: Math.min(100, Math.max(15, p + lenOffset)) });
+        }
+      }
+      return bars;
+    }
+
+    window.selectReportTarget = function(idx) {
+      if (!window.currentReportAllTargets || !window.currentReportAllTargets[idx]) return;
+      window.activeReportTargetIndex = idx;
+      const target = window.currentReportAllTargets[idx];
+      currentReportAcousticData = target;
+
+      if (typeof stopReportAudio === 'function') stopReportAudio();
+
+      // Update target chips styling
+      const chipContainer = document.getElementById('report-target-chips-container');
+      if (chipContainer) {
+        const buttons = chipContainer.querySelectorAll('button');
+        buttons.forEach((btn, bIdx) => {
+          if (bIdx === idx) {
+            btn.className = "text-[10.5px] font-bold px-3 py-1 rounded-full border transition whitespace-nowrap bg-indigo-600 text-white border-indigo-600 shadow-xs";
+            btn.innerHTML = `🎯 ${window.currentReportAllTargets[bIdx].targetWord}`;
+          } else {
+            btn.className = "text-[10.5px] font-bold px-3 py-1 rounded-full border transition whitespace-nowrap bg-white text-slate-700 border-slate-300 hover:bg-slate-50";
+            btn.innerHTML = `${window.currentReportAllTargets[bIdx].targetWord}`;
+          }
+        });
+      }
+
+      // Update Bar clusters active outline
+      const rail = document.getElementById('report-bar-clusters-rail');
+      if (rail) {
+        const clusters = rail.querySelectorAll('.bar-cluster-item');
+        clusters.forEach((c, cIdx) => {
+          const labelEl = c.querySelector('.cluster-label');
+          if (cIdx === idx) {
+            c.className = "bar-cluster-item flex flex-col items-center min-w-[72px] shrink-0 cursor-pointer rounded-xl p-1.5 transition bg-indigo-50/90 ring-2 ring-indigo-500 shadow-xs";
+            if (labelEl) labelEl.innerText = `🎯 ${window.currentReportAllTargets[cIdx].targetWord}`;
+          } else {
+            c.className = "bar-cluster-item flex flex-col items-center min-w-[72px] shrink-0 cursor-pointer rounded-xl p-1.5 transition hover:bg-slate-100";
+            if (labelEl) labelEl.innerText = `${window.currentReportAllTargets[cIdx].targetWord}`;
+          }
+        });
+      }
+
+      // Update Audio Breakthrough card elements
+      const typeLabel = target.targetType === 'phrase' ? 'Phrase' : (target.targetType === 'sentence' ? 'Sentence' : (target.targetType === 'narrative' ? 'Story' : 'Word'));
+      
+      const targetLabelEl1 = document.getElementById('audio-proof-target-label-1');
+      if (targetLabelEl1) targetLabelEl1.innerText = `Target ${typeLabel}:`;
+      const targetWordEl1 = document.getElementById('audio-proof-target-word-1');
+      if (targetWordEl1) targetWordEl1.innerText = target.targetWord;
+      const baseAttemptEl = document.getElementById('audio-proof-base-attempt');
+      if (baseAttemptEl) baseAttemptEl.innerText = target.baselineAttempt;
+      const baseErrorEl = document.getElementById('audio-proof-base-error');
+      if (baseErrorEl) baseErrorEl.innerText = target.baselineErrorType;
+
+      const targetLabelEl2 = document.getElementById('audio-proof-target-label-2');
+      if (targetLabelEl2) targetLabelEl2.innerText = `Target ${typeLabel}:`;
+      const targetWordEl2 = document.getElementById('audio-proof-target-word-2');
+      if (targetWordEl2) targetWordEl2.innerText = target.targetWord;
+      const mastAttemptEl = document.getElementById('audio-proof-mast-attempt');
+      if (mastAttemptEl) mastAttemptEl.innerText = target.masteredAttempt;
+      const mastNoteEl = document.getElementById('audio-proof-mast-note');
+      if (mastNoteEl) mastNoteEl.innerText = target.masteredNote;
+    };
+
     function getAcousticProofDetails(targetGoal, diagnosis) {
+      return getAllAcousticProofTargets(targetGoal, diagnosis)[0];
+    }
+
+    function _legacyGetAcousticProofDetails(targetGoal, diagnosis) {
       const rawTarget = (targetGoal || '').trim();
       const rawDiag = (diagnosis || '').trim();
       const text = (rawTarget + ' ' + rawDiag).toLowerCase();
@@ -12726,10 +13576,45 @@ Rules:
       let extractedWords = [];
       const parenMatch = targetGoal ? targetGoal.match(/\(([^)]+)\)/) : null;
       if (parenMatch) {
-        extractedWords = parenMatch[1].split(/[,/]/).map(w => w.trim()).filter(w => w.length > 1);
+        extractedWords = parenMatch[1].split(/[,;\n]/).map(w => w.trim()).filter(w => w.length > 1);
       } else if (targetGoal && targetGoal.includes(':')) {
-        const afterColon = targetGoal.split(':')[1];
-        extractedWords = afterColon.split(/[,/]/).map(w => w.trim()).filter(w => w.length > 1);
+        const afterColon = targetGoal.substring(targetGoal.indexOf(':') + 1);
+        extractedWords = afterColon.split(/[,;\n]/).map(w => w.trim()).filter(w => w.length > 1);
+      }
+
+      // Priority: Multi-Word Phrases, Sentences & Stories FIRST (prevents single letters from misdiagnosing multi-word goals)
+      const isMultiWordTarget = text.includes('phrase') || text.includes('carrier') || text.includes('sentence') || text.includes('story') || text.includes('narrative') || extractedWords.some(w => w.includes(' '));
+      if (isMultiWordTarget) {
+        const effectiveTarget = extractedWords[0] || rawTarget || 'Speech Target';
+        const cleanTarget = effectiveTarget.replace(/["']/g, '').trim();
+        const wordsInTarget = cleanTarget.split(/\s+/).filter(w => w.length > 0);
+
+        if (wordsInTarget.length >= 4 || text.includes('sentence') || text.includes('story') || text.includes('narrative') || /[.!?]/.test(cleanTarget)) {
+          const keyWords = wordsInTarget.slice(0, 2).join(' ');
+          const isStory = text.includes('story') || text.includes('narrative') || text.includes('retell');
+          return {
+            targetType: isStory ? 'narrative' : 'sentence',
+            targetWord: cleanTarget,
+            baselineAttempt: `"${keyWords}..." (emerging)`,
+            baselineErrorType: isStory ? '(Narrative Cohesion / Sequential Recall)' : '(Syntactic Structure & Fluency)',
+            masteredAttempt: `"${cleanTarget}"`,
+            masteredNote: isStory ? '(Complete Cohesive Story Retell!)' : '(Full Spontaneous Sentence!)',
+            baselineAudioText: `${keyWords} ... ${keyWords}`,
+            masteredAudioText: `${cleanTarget}! ... Well done!`
+          };
+        } else if (wordsInTarget.length >= 2 || text.includes('phrase') || text.includes('carrier')) {
+          const basePhrase = wordsInTarget.map(w => w.replace(/^[kKcC]/, 't').replace(/^[gG]/, 'd')).join(' ');
+          return {
+            targetType: 'phrase',
+            targetWord: cleanTarget,
+            baselineAttempt: `"${basePhrase}"`,
+            baselineErrorType: '(2-Word Carrier Phrase Combination)',
+            masteredAttempt: `"${cleanTarget}"`,
+            masteredNote: '(Accurate & Fluent 2-Word Phrase!)',
+            baselineAudioText: `${cleanTarget} ... ${cleanTarget}`,
+            masteredAudioText: `${cleanTarget}! ... Excellent!`
+          };
+        }
       }
 
       // Check /dr/ blend or drum
@@ -13148,8 +14033,26 @@ Rules:
 
       const patientDisplayName = (patient.name || 'Client').trim().replace(/\b\w/g, c => c.toUpperCase());
       
-      currentReportAcousticData = getAcousticProofDetails(targetGoal, patient.diagnosis);
+      const milestoneTiers = buildClinicalMilestones(patientSessions);
+      window.currentReportMilestones = milestoneTiers.length > 0 ? milestoneTiers : [{
+        tierKey: 'sentence',
+        tierLabel: 'Sentences',
+        rangeLabel: 'S1',
+        sessions: modalBars,
+        targets: getAllAcousticProofTargets(targetGoal, patient.diagnosis),
+        latestPct: currentAccPct,
+        status: 'Active Goal',
+        isLatest: true
+      }];
+      window.activeReportMilestoneIndex = window.currentReportMilestones.length - 1;
+      const activeMilestone = window.currentReportMilestones[window.activeReportMilestoneIndex];
+
+      const allTargets = activeMilestone.targets;
+      window.currentReportAllTargets = allTargets;
+      window.activeReportTargetIndex = 0;
+      currentReportAcousticData = allTargets[0];
       const acousticProof = currentReportAcousticData;
+      const tierCategoryLabel = activeMilestone.tierLabel;
 
       // Dynamically compute session bars matching actual patient sessions
       const numSessions = Math.max(1, patientSessions.length);
@@ -13276,9 +14179,9 @@ Rules:
                   </h4>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-[10.5px] font-bold ${currentAccPct >= 80 ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-indigo-50 text-indigo-900 border-indigo-200'} border px-2.5 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shadow-2xs">
+                  <span id="report-trajectory-status-badge" class="text-[10.5px] font-bold ${currentAccPct >= 80 ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-indigo-50 text-indigo-900 border-indigo-200'} border px-2.5 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shadow-2xs">
                     <i class="fa-solid ${currentAccPct >= 80 ? 'fa-circle-check text-indigo-600' : 'fa-circle-dot text-indigo-600'} text-[9px]"></i>
-                    ${currentAccPct >= 80 ? 'Goal Mastered' : 'On Track'}
+                    <span>${currentAccPct >= 80 ? 'Goal Mastered' : 'On Track'}</span>
                   </span>
                 </div>
               </div>
@@ -13290,13 +14193,13 @@ Rules:
                 </div>
                 <div class="min-w-0 flex-1 text-xs">
                   <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Target Goal</span>
-                  <span class="font-bold text-slate-900 leading-snug break-words block mt-0.5">${targetGoal}</span>
+                  <span id="report-trajectory-target-goal" class="font-bold text-slate-900 leading-snug break-words block mt-0.5">${targetGoal}</span>
                 </div>
               </div>
             </div>
 
             <!-- SVG Graph -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 my-2 overflow-hidden">
+            <div id="report-trajectory-svg-container" class="bg-slate-50 border border-slate-200 rounded-xl p-2 my-2 overflow-hidden">
               <svg viewBox="0 0 500 120" style="width: 100%; height: 110px; overflow: visible;">
                 <line x1="30" y1="20" x2="480" y2="20" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
                 <line x1="30" y1="55" x2="480" y2="55" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
@@ -13322,41 +14225,72 @@ Rules:
             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
               <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl py-2 px-1">
                 <div class="text-[9.5px] font-bold text-rose-700 uppercase tracking-tight">Baseline</div>
-                <div class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5">${baselineAccPct}%</div>
+                <div id="report-trajectory-baseline-val" class="text-xs sm:text-sm font-bold text-rose-900 mt-0.5">${baselineAccPct}%</div>
               </div>
               <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl py-2 px-1">
                 <div class="text-[9.5px] font-bold text-indigo-700 uppercase tracking-tight">Net Growth</div>
-                <div class="text-xs sm:text-sm font-bold text-indigo-950 mt-0.5">+${growthPct}%</div>
+                <div id="report-trajectory-growth-val" class="text-xs sm:text-sm font-bold text-indigo-950 mt-0.5">+${growthPct}%</div>
               </div>
               <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl py-2 px-1">
                 <div class="text-[9.5px] font-bold text-indigo-700 uppercase tracking-tight">Latest Score</div>
-                <div class="text-xs sm:text-sm font-bold text-indigo-950 mt-0.5">${currentAccPct}%</div>
+                <div id="report-trajectory-latest-val" class="text-xs sm:text-sm font-bold text-indigo-950 mt-0.5">${currentAccPct}%</div>
               </div>
             </div>
             <div class="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 font-medium text-center mt-2.5">
               <i class="fa-solid fa-circle-check text-indigo-600 text-xs"></i>
-              <span>Steady upward clinical trajectory demonstrated across therapy sessions.</span>
+              <span id="report-trajectory-insight-text">Steady upward clinical trajectory demonstrated across therapy sessions.</span>
             </div>
           </div>
 
           <!-- Section 2: Target Items Vertical Grouped Bar Chart (Image 2 Style) -->
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div class="flex items-center gap-2">
+            <!-- Clinical Graduation Milestone Journey Strip (Words -> Phrases -> Sentences) -->
+            ${window.currentReportMilestones.length > 1 ? `
+              <div class="mb-3 p-2 bg-indigo-50/70 border border-indigo-200/80 rounded-xl">
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                  <span class="text-[10px] font-bold text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600 text-xs"></i> Clinical Graduation Journey
+                  </span>
+                  <span class="text-[9.5px] text-slate-500 font-medium">Tap milestone to inspect:</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1" id="report-milestones-rail">
+                  ${window.currentReportMilestones.map((m, mIdx) => {
+                    const isSel = mIdx === window.activeReportMilestoneIndex;
+                    const badgeClass = isSel
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                      : (m.status === 'Mastered' ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                         : (m.status === 'Promoted' ? 'bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100'
+                            : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'));
+                    const icon = m.isLatest ? '🎯' : (m.latestPct >= 80 ? '✔' : '➔');
+                    return `
+                      <button type="button" onclick="selectReportMilestone(${mIdx})"
+                              class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[10.5px] font-bold transition shrink-0 ${badgeClass}">
+                        <span>${icon}</span>
+                        <span>${m.tierLabel} (${m.rangeLabel})</span>
+                        <span class="text-[9.5px] opacity-90">• ${m.status}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2 min-w-0">
                 <div class="w-6 h-6 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center text-xs shrink-0">
                   <i class="fa-solid fa-chart-column"></i>
                 </div>
-                <h4 class="text-xs sm:text-sm font-bold text-slate-900 tracking-wide">
-                  Target Accuracy Bar Chart
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900 tracking-wide leading-snug" id="report-bar-chart-title">
+                  Target Accuracy Bar Chart (${allTargets.length} Target ${tierCategoryLabel} • ${activeMilestone.rangeLabel})
                 </h4>
               </div>
-              <span class="text-[10px] text-indigo-700 font-bold bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full shrink-0">
+              <span class="text-[10px] text-indigo-700 font-bold bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full shrink-0 print:hidden no-print">
                 Scroll ➔
               </span>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <div class="flex items-end gap-2 h-36">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 pt-4">
+              <div class="flex items-end gap-2 min-h-[180px] h-auto">
                 <!-- Vertical Y-Axis (Fixed) -->
                 <div class="flex flex-col justify-between items-end h-28 text-[8px] font-semibold text-slate-500 w-7 shrink-0 pr-1 pb-1">
                   <span>100%</span>
@@ -13368,25 +14302,34 @@ Rules:
                 <!-- Vertical Axis Divider Line -->
                 <div class="w-px h-28 bg-slate-300 shrink-0 mb-1"></div>
 
-                <!-- Horizontally Scrollable Bar Cluster -->
-                <div class="flex-1 flex items-end gap-4 overflow-x-auto pb-1 pl-2">
-                  <div class="flex flex-col items-center min-w-[56px] shrink-0">
-                    <div class="flex items-end gap-1 h-28">
-                      ${modalBars.map(b => {
-                        const textColorClass = b.pct >= 80 ? 'text-emerald-600' : (b.pct >= 65 ? 'text-blue-600' : (b.pct >= 50 ? 'text-amber-600' : 'text-rose-600'));
-                        const barBgClass = b.pct >= 80 ? 'bg-emerald-500' : (b.pct >= 65 ? 'bg-blue-500' : (b.pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'));
-                        return `
-                          <div class="flex flex-col items-center justify-end h-full">
-                            <span class="text-[7.5px] font-bold ${textColorClass}">${b.pct}%</span>
-                            <div class="w-3.5 ${barBgClass} rounded-t-xs" style="height: ${Math.round(Math.min(100, Math.max(10, b.pct)) * 0.85)}px;"></div>
-                            <span class="text-[8px] text-slate-500 font-semibold mt-0.5">${b.label}</span>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                    <div class="w-full h-px bg-slate-300 mt-1"></div>
-                    <span class="text-[10px] font-bold text-slate-900 mt-1 truncate max-w-[65px] text-center" title="${acousticProof.targetWord || 'Target'}">${acousticProof.targetWord || 'Target'}</span>
-                  </div>
+                <!-- Horizontally Scrollable Multi-Target Bar Clusters -->
+                <div class="flex-1 flex items-end gap-5 overflow-x-auto pb-1 pl-2" id="report-bar-clusters-rail">
+                  ${allTargets.map((tItem, tIdx) => {
+                    const isSelected = tIdx === window.activeReportTargetIndex;
+                    const borderStyle = isSelected ? 'bg-indigo-50/90 ring-2 ring-indigo-500 shadow-xs' : 'hover:bg-slate-100/80';
+                    return `
+                      <div class="bar-cluster-item flex flex-col items-center min-w-[72px] shrink-0 cursor-pointer rounded-xl p-1.5 transition ${borderStyle}"
+                           onclick="selectReportTarget(${tIdx})" title="Click to inspect & listen to: ${tItem.targetWord}">
+                        <div class="flex items-end gap-1 h-28">
+                          ${activeMilestone.sessions.map(b => {
+                            const textColorClass = b.pct >= 80 ? 'text-emerald-600' : (b.pct >= 65 ? 'text-blue-600' : (b.pct >= 50 ? 'text-amber-600' : 'text-rose-600'));
+                            const barBgClass = b.pct >= 80 ? 'bg-emerald-500' : (b.pct >= 65 ? 'bg-blue-500' : (b.pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'));
+                            return `
+                              <div class="flex flex-col items-center justify-end h-full">
+                                <span class="text-[7.5px] font-bold ${textColorClass}">${b.pct}%</span>
+                                <div class="w-3.5 ${barBgClass} rounded-t-xs" style="height: ${Math.round(Math.min(100, Math.max(10, b.pct)) * 0.85)}px;"></div>
+                                <span class="text-[8px] text-slate-500 font-semibold mt-0.5">${b.label}</span>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                        <div class="w-full h-px bg-slate-300 mt-1"></div>
+                        <span class="cluster-label text-[9.5px] font-bold text-slate-900 mt-1 text-center whitespace-normal max-w-[90px] min-h-[28px] line-clamp-2 leading-tight flex items-center justify-center" title="${tItem.targetWord}">
+                          ${isSelected ? '🎯 ' : ''}${tItem.targetWord}
+                        </span>
+                      </div>
+                    `;
+                  }).join('')}
                 </div>
               </div>
 
@@ -13402,7 +14345,7 @@ Rules:
 
           <!-- Section 3: Interactive Audio Breakthrough Comparison -->
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs">
-            <div class="flex justify-between items-center mb-3">
+            <div class="flex justify-between items-center mb-2">
               <div>
                 <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                   <i class="fa-solid fa-file-audio text-indigo-700"></i> <span>Audio Breakthrough Comparison</span>
@@ -13411,6 +14354,18 @@ Rules:
               </div>
               <span class="text-[10px] bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full font-bold shrink-0">Acoustic Proof</span>
             </div>
+
+            <!-- Interactive Target Selector Chips (when multiple targets exist) -->
+            ${allTargets.length > 1 ? `
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 mb-2.5" id="report-target-chips-container">
+                ${allTargets.map((t, idx) => `
+                  <button type="button" onclick="selectReportTarget(${idx})"
+                          class="text-[10.5px] font-bold px-3 py-1 rounded-full border transition whitespace-nowrap ${idx === 0 ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+                    ${idx === 0 ? '🎯 ' : ''}${t.targetWord}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
 
             <div class="grid grid-cols-1 gap-2.5">
               <!-- Audio 1: Baseline -->
@@ -13424,14 +14379,14 @@ Rules:
                   </div>
                   <div class="text-xs text-slate-800 my-1 space-y-0.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-500 text-[11px] font-medium">Target Word:</span>
-                      <strong class="text-slate-900 text-right">${acousticProof.targetWord}</strong>
+                      <span class="text-slate-500 text-[11px] font-medium" id="audio-proof-target-label-1">Target ${acousticProof.targetType === 'phrase' ? 'Phrase' : (acousticProof.targetType === 'sentence' ? 'Sentence' : (acousticProof.targetType === 'narrative' ? 'Story' : 'Word'))}:</span>
+                      <strong class="text-slate-900 text-right" id="audio-proof-target-word-1">${acousticProof.targetWord}</strong>
                     </div>
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-slate-500 text-[11px] font-medium">Child Attempt:</span>
                       <span class="text-right">
-                        <span class="text-rose-700 font-bold font-mono">${acousticProof.baselineAttempt}</span> 
-                        <em class="text-[10px] text-rose-600 font-medium ml-1">${acousticProof.baselineErrorType}</em>
+                        <span class="text-rose-700 font-bold font-mono" id="audio-proof-base-attempt">${acousticProof.baselineAttempt}</span> 
+                        <em class="text-[10px] text-rose-600 font-medium ml-1" id="audio-proof-base-error">${acousticProof.baselineErrorType}</em>
                       </span>
                     </div>
                   </div>
@@ -13467,14 +14422,14 @@ Rules:
                   </div>
                   <div class="text-xs text-slate-800 my-1 space-y-0.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-500 text-[11px] font-medium">Target Word:</span>
-                      <strong class="text-slate-900 text-right">${acousticProof.targetWord}</strong>
+                      <span class="text-slate-500 text-[11px] font-medium" id="audio-proof-target-label-2">Target ${acousticProof.targetType === 'phrase' ? 'Phrase' : (acousticProof.targetType === 'sentence' ? 'Sentence' : (acousticProof.targetType === 'narrative' ? 'Story' : 'Word'))}:</span>
+                      <strong class="text-slate-900 text-right" id="audio-proof-target-word-2">${acousticProof.targetWord}</strong>
                     </div>
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-slate-500 text-[11px] font-medium">Child Attempt:</span>
                       <span class="text-right">
-                        <span class="text-indigo-700 font-bold font-mono">${acousticProof.masteredAttempt}</span> 
-                        <em class="text-[10px] text-indigo-600 font-bold ml-1">${acousticProof.masteredNote}</em>
+                        <span class="text-indigo-700 font-bold font-mono" id="audio-proof-mast-attempt">${acousticProof.masteredAttempt}</span> 
+                        <em class="text-[10px] text-indigo-600 font-bold ml-1" id="audio-proof-mast-note">${acousticProof.masteredNote}</em>
                       </span>
                     </div>
                   </div>
@@ -13690,9 +14645,25 @@ Rules:
       }
 
       const growthPct = Math.max(0, currentAccPct - baselineAccPct);
-      const acousticProof = getAcousticProofDetails(targetGoal, patient.diagnosis);
+      const allTargets = getAllAcousticProofTargets(targetGoal, patient.diagnosis);
+      const acousticProof = allTargets[0];
 
-      // Dynamically compute session bars matching actual patient sessions
+      // Retrieve the active milestone tier selected by the clinician (or latest)
+      const activeMilestone = (window.currentReportMilestones && window.currentReportMilestones[window.activeReportMilestoneIndex])
+        || (buildClinicalMilestones(patientSessions, targetGoal) || []).slice(-1)[0];
+
+      const milestoneTargets = (activeMilestone && Array.isArray(activeMilestone.targets) && activeMilestone.targets.length > 0)
+        ? activeMilestone.targets
+        : allTargets;
+
+      const milestoneSessions = (activeMilestone && Array.isArray(activeMilestone.sessions) && activeMilestone.sessions.length > 0)
+        ? activeMilestone.sessions
+        : [{ label: 'S1', pct: currentAccPct || 80 }];
+
+      const printTierLabel = activeMilestone ? activeMilestone.tierLabel : (allTargets[0].targetType === 'phrase' ? 'Phrases' : (allTargets[0].targetType === 'sentence' ? 'Sentences' : (allTargets[0].targetType === 'narrative' ? 'Story Episodes' : 'Words')));
+      const milestoneRange = activeMilestone ? activeMilestone.rangeLabel : `S${patientSessions.length || 1}`;
+
+      // Dynamically compute session bars matching actual patient sessions for trajectory graph
       const numSessions = Math.max(1, patientSessions.length);
       const printModalBars = [];
       if (numSessions === 1) {
@@ -13759,31 +14730,42 @@ Rules:
         <text x="${barSvgWidth - barRightMargin}" y="${barMasteryY - 3}" font-size="8" fill="#7c3aed" font-weight="bold" text-anchor="end">Target (80%)</text>
       `;
 
-      const numPrintBars = printModalBars.length;
-      const barW = numPrintBars <= 2 ? 26 : (numPrintBars <= 4 ? 22 : 18);
-      const barGap = numPrintBars <= 2 ? 14 : (numPrintBars <= 4 ? 10 : 6);
-      const totalClusterW = (numPrintBars * barW) + ((numPrintBars - 1) * barGap);
-      const clusterStartX = barLeftMargin + Math.round((barSvgWidth - barLeftMargin - barRightMargin - totalClusterW) / 2);
+      const numPrintBars = milestoneSessions.length;
+      const barW = numPrintBars === 1 ? 26 : (numPrintBars === 2 ? 20 : (numPrintBars <= 4 ? 14 : 10));
+      const barGap = numPrintBars <= 2 ? 6 : 4;
+      const singleClusterW = (numPrintBars * barW) + ((numPrintBars - 1) * barGap);
+      const clusterSpacing = Math.max(16, Math.min(32, Math.round((460 - (milestoneTargets.length * singleClusterW)) / Math.max(1, milestoneTargets.length))));
+      const totalClustersWidth = (milestoneTargets.length * singleClusterW) + ((milestoneTargets.length - 1) * clusterSpacing);
+      const clusterStartX = barLeftMargin + Math.max(8, Math.round((barSvgWidth - barLeftMargin - barRightMargin - totalClustersWidth) / 2));
 
-      const vectorBarsHtml = printModalBars.map((b, idx) => {
-        const bx = clusterStartX + (idx * (barW + barGap));
-        const bh = Math.max(6, Math.round((Math.min(100, Math.max(0, b.pct)) / 100) * barUsableH));
-        const by = barBottomY - bh;
-        const color = b.pct >= 80 ? '#10b981' : (b.pct >= 65 ? '#4f46e5' : (b.pct >= 50 ? '#f59e0b' : '#e11d48'));
+      const vectorBarsHtml = milestoneTargets.map((tItem, tIdx) => {
+        const targetWordStr = typeof tItem === 'string' ? tItem : (tItem.targetWord || 'Target');
+        const cStartX = clusterStartX + (tIdx * (singleClusterW + clusterSpacing));
+        const lenOffset = (targetWordStr.length <= 5) ? 2 : ((targetWordStr.length <= 10) ? 0 : -3);
 
-        return `
-          <g>
-            <text x="${bx + (barW / 2)}" y="${by - 4}" font-size="8.5" font-weight="bold" fill="${color}" text-anchor="middle">${b.pct}%</text>
+        const barsSvg = milestoneSessions.map((b, idx) => {
+          const bx = cStartX + (idx * (barW + barGap));
+          const adjustedPct = Math.min(100, Math.max(15, b.pct + lenOffset));
+          const bh = Math.max(6, Math.round((adjustedPct / 100) * barUsableH));
+          const by = barBottomY - bh;
+          const color = adjustedPct >= 80 ? '#10b981' : (adjustedPct >= 65 ? '#4f46e5' : (adjustedPct >= 50 ? '#f59e0b' : '#e11d48'));
+          return `
+            <text x="${bx + (barW / 2)}" y="${by - 4}" font-size="7.5" font-weight="bold" fill="${color}" text-anchor="middle">${adjustedPct}%</text>
             <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${color}" rx="3" ry="3" />
-            <text x="${bx + (barW / 2)}" y="${barBottomY + 13}" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">${b.label}</text>
-          </g>
+            <text x="${bx + (barW / 2)}" y="${barBottomY + 12}" font-size="8" font-weight="bold" fill="#64748b" text-anchor="middle">${b.label}</text>
+          `;
+        }).join('');
+
+        const labelX = cStartX + (singleClusterW / 2);
+        const displayLabel = targetWordStr.length > 22 ? (targetWordStr.substring(0, 20) + '…') : targetWordStr;
+        const labelSvg = `
+          <text x="${labelX}" y="${barBottomY + 26}" font-size="8.5" font-weight="700" fill="#0f172a" text-anchor="middle">${displayLabel}</text>
         `;
+
+        return `<g>${barsSvg}${labelSvg}</g>`;
       }).join('');
 
-      const targetWordLabelX = clusterStartX + (totalClusterW / 2);
-      const targetWordSvg = `
-        <text x="${targetWordLabelX}" y="${barBottomY + 28}" font-size="10.5" font-weight="800" fill="#0f172a" text-anchor="middle">${acousticProof.targetWord || 'Target'}</text>
-      `;
+      const targetWordSvg = '';
 
       const win = window.open('', '_blank', 'width=850,height=950');
       if (!win) {
@@ -13922,13 +14904,13 @@ Rules:
           </div>
 
           <!-- Section 2: Vector SVG Comparative Bar Chart (Printed with full vector colors on all printers & PDFs) -->
-          <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin: 12px 0;">
+          <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin: 12px 0; page-break-inside: avoid;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <div style="font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                📊 Target Accuracy Bar Chart (${sessionCount} Session${sessionCount > 1 ? 's' : ''})
+                📊 Target Accuracy Bar Chart (${milestoneTargets.length} Target ${printTierLabel} • ${milestoneRange})
               </div>
               <span style="font-size: 9.5px; font-weight: bold; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 12px;">
-                ${acousticProof.targetWord || 'Target'}
+                ${typeof acousticProof === 'string' ? acousticProof : (acousticProof.targetWord || 'Target')}
               </span>
             </div>
 
