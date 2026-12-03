@@ -16534,6 +16534,11 @@ Rules:
       if (tab === 'home') {
         renderHomePracticeCard();
       }
+      if (tab === 'parent' || tab === 'home') {
+        if (typeof prewarmShortParentPortalUrl === 'function') {
+          prewarmShortParentPortalUrl();
+        }
+      }
     }
 
     function setParentLanguage(lang) {
@@ -19280,24 +19285,30 @@ Rules:
                 }
               };
             }
+            const rawUrl = normalizeCardUrl(c.url || c.imageUrl);
+            const cardType = c.type || 'word';
+            const isDefaultStoryUrl = cardType === 'story' && c.storyNumber && (
+              !rawUrl || new RegExp('^/?stories/story_' + c.storyNumber + '_step_' + (c.stepIndex || 1) + '\\.webp$', 'i').test(rawUrl)
+            );
             const cardObj = {
-              t: c.type || 'word',
+              t: cardType,
               w: c.word || c.label || '',
-              lbl: c.label || null,
-              spk: c.speakText || null,
-              kw: c.keyWord || null,
-              gi: c.goalIndex || null,
-              gt: c.goalTitle || null,
-              pl: c.processLabel || null,
-              dom: c.domain || null,
-              step: c.stepIndex || null,
-              sn: c.storyNumber || null,
-              cmds: Array.isArray(c.commands) && c.commands.length > 0 ? c.commands : null,
-              id: c.symbolSlug || (typeof c.id === 'string' ? c.id : null),
-              u: normalizeCardUrl(c.url || c.imageUrl),
               m: c.activeMode || 'drawing',
               e: c.emoji || (c.type === 'story' ? '📖' : (c.type === 'sentence' ? '📝' : '🎯'))
             };
+            if (c.label) cardObj.lbl = c.label;
+            if (c.speakText) cardObj.spk = c.speakText;
+            if (c.keyWord) cardObj.kw = c.keyWord;
+            if (c.goalIndex != null) cardObj.gi = c.goalIndex;
+            if (c.goalTitle) cardObj.gt = c.goalTitle;
+            if (c.processLabel) cardObj.pl = c.processLabel;
+            if (c.domain) cardObj.dom = c.domain;
+            if (c.stepIndex != null) cardObj.step = c.stepIndex;
+            if (c.storyNumber != null) cardObj.sn = c.storyNumber;
+            if (Array.isArray(c.commands) && c.commands.length > 0) cardObj.cmds = c.commands;
+            const resolvedId = c.symbolSlug || (typeof c.id === 'string' ? c.id : null);
+            if (resolvedId) cardObj.id = resolvedId;
+            if (rawUrl && !isDefaultStoryUrl) cardObj.u = rawUrl;
             return cardObj;
           })
         : Array.from(document.querySelectorAll('#picture-flashcards-grid span.font-bold')).map(el => ({
@@ -19323,12 +19334,120 @@ Rules:
       const jsonStr = JSON.stringify(payload);
       const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
 
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || !window.location.origin || window.location.origin.startsWith('file');
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === 'appassets.androidplatform.net' || !window.location.origin || window.location.origin.startsWith('file');
       const baseUrl = (!isLocalhost && window.location.origin && window.location.origin !== 'null')
         ? (window.location.origin + window.location.pathname)
         : 'https://mahnoormansoor42-ui.github.io/parent-portal/';
 
       return `${baseUrl.replace(/\/+$/, '')}/#portal=${encoded}`;
+    }
+
+    const _shortPortalUrlCache = new Map();
+    const _shortPortalUrlPending = new Map();
+
+    function _shortenViaJsonp(endpointBase, longUrl, timeoutMs = 3500) {
+      return new Promise((resolve) => {
+        if (typeof document === 'undefined' || !longUrl || longUrl.length > 4500) {
+          resolve(null);
+          return;
+        }
+        const cbName = `_shortUrlCb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        let done = false;
+        const script = document.createElement('script');
+        const cleanup = () => {
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          resolve(null);
+        }, timeoutMs);
+        window[cbName] = (data) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          const short = data && typeof data.shorturl === 'string' && /^https?:\/\//i.test(data.shorturl)
+            ? data.shorturl.trim()
+            : null;
+          resolve(short);
+        };
+        script.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(null);
+        };
+        script.src = `${endpointBase}?format=json&url=${encodeURIComponent(longUrl)}&callback=${cbName}`;
+        (document.head || document.body || document.documentElement).appendChild(script);
+      });
+    }
+
+    async function shortenParentPortalUrl(longUrl) {
+      if (!longUrl || !/^https?:\/\//i.test(longUrl) || longUrl.length <= 60) return longUrl;
+      if (_shortPortalUrlCache.has(longUrl)) return _shortPortalUrlCache.get(longUrl);
+      if (_shortPortalUrlPending.has(longUrl)) return _shortPortalUrlPending.get(longUrl);
+
+      const task = (async () => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3500);
+          try {
+            const resp = await fetch('https://spoo.me/', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Accept': 'application/json'
+              },
+              body: new URLSearchParams({ url: longUrl }),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+            if (resp.ok) {
+              const data = await resp.json();
+              const short = data && typeof data.short_url === 'string' ? data.short_url.trim() : '';
+              if (/^https?:\/\/\S+$/i.test(short) && short.length < longUrl.length) {
+                _shortPortalUrlCache.set(longUrl, short);
+                return short;
+              }
+            }
+          } catch (_) {
+            clearTimeout(timer);
+          }
+
+          const jsonpProviders = [
+            'https://is.gd/create.php',
+            'https://v.gd/create.php'
+          ];
+          for (const endpoint of jsonpProviders) {
+            const short = await _shortenViaJsonp(endpoint, longUrl, 3500);
+            if (short && short.length < longUrl.length) {
+              _shortPortalUrlCache.set(longUrl, short);
+              return short;
+            }
+          }
+        } catch (_) {}
+        return longUrl;
+      })();
+
+      _shortPortalUrlPending.set(longUrl, task);
+      try {
+        return await task;
+      } finally {
+        _shortPortalUrlPending.delete(longUrl);
+      }
+    }
+
+    function prewarmShortParentPortalUrl() {
+      try {
+        const longUrl = generateParentPortalShareUrl();
+        if (longUrl && !_shortPortalUrlCache.has(longUrl)) {
+          shortenParentPortalUrl(longUrl).catch(() => {});
+        }
+      } catch (_) {}
     }
 
     function formatPhoneNumberForWhatsApp(raw) {
@@ -19356,8 +19475,27 @@ Rules:
       return { raw, clean, patient: p };
     }
 
-    function shareWhatsAppMessage() {
-      const shareUrl = generateParentPortalShareUrl();
+    async function shareWhatsAppMessage() {
+      if (window._isSharingWhatsApp) return;
+      const longUrl = generateParentPortalShareUrl();
+      let shareUrl = _shortPortalUrlCache.get(longUrl);
+
+      if (!shareUrl) {
+        window._isSharingWhatsApp = true;
+        const shareBtn = document.getElementById('btn-parent-share-whatsapp');
+        const btnText = document.getElementById('btn-parent-share-whatsapp-text');
+        const prevHtml = btnText ? btnText.innerHTML : '';
+        if (shareBtn) shareBtn.disabled = true;
+        if (btnText) btnText.innerText = 'Creating Short Link...';
+        try {
+          shareUrl = await shortenParentPortalUrl(longUrl);
+        } finally {
+          window._isSharingWhatsApp = false;
+          if (shareBtn) shareBtn.disabled = false;
+          if (btnText) btnText.innerHTML = prevHtml;
+        }
+      }
+
       const clientName = currentSessionData.name || 'Client';
 
       const prof = (typeof getTherapistProfile === 'function') ? getTherapistProfile() : { name: 'Attending SLP' };
@@ -19403,12 +19541,19 @@ Rules:
         }
       }
 
+      const waUrl = cleanPhone
+        ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(whatsappText)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
+
+      const shortTag = (shareUrl !== longUrl) ? ' (Short Link)' : '';
       if (cleanPhone) {
-        showToastNotification(`✓ Opening WhatsApp directly with ${clientName}'s parent (${rawPhone})!`, true);
-        window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(whatsappText)}`, '_blank');
+        showToastNotification(`✓ Opening WhatsApp${shortTag} directly with ${clientName}'s parent (${rawPhone})!`, true);
       } else {
-        showToastNotification('✓ Parent Guide copied! Opening WhatsApp (select contact)...', true);
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`, '_blank');
+        showToastNotification(`✓ Parent Guide${shortTag} copied! Opening WhatsApp (select contact)...`, true);
+      }
+      const opened = window.open(waUrl, '_blank');
+      if (!opened) {
+        window.location.href = waUrl;
       }
     }
 
@@ -19418,6 +19563,21 @@ Rules:
 
     function renderParentPortal(data) {
       if (!data) return;
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const isGitHubPortal = /(?:^|\.)github\.io$/i.test(window.location.hostname || '');
+      const storyDir = isGitHubPortal ? 'storiess' : 'stories';
+      const normalizePortalStoryUrl = (rawUrl, storyNum, stepIdx) => {
+        let u = (rawUrl && /^file:\/\/\/android_asset\//i.test(rawUrl))
+          ? rawUrl.replace(/^file:\/\/\/android_asset\//i, '')
+          : rawUrl;
+        if ((!u || /^file:/i.test(u)) && storyNum) {
+          return `${isLocalhost ? '/' : ''}${storyDir}/story_${storyNum}_step_${stepIdx || 1}.webp`;
+        }
+        if (typeof u === 'string' && /^\/?stories\//i.test(u)) {
+          u = u.replace(/^\/?stories\//i, `${isLocalhost ? '/' : ''}${storyDir}/`);
+        }
+        return u;
+      };
       portalSessionData = {
         name: data.name || data.n || 'Client',
         date: data.date || data.d || '14 Oct 2026',
@@ -19488,13 +19648,9 @@ Rules:
                 const targetType = c.t || (isStoryCard ? 'story' : ((c.w && c.w.split(/\s+/).length >= 4) ? 'sentence' : 'word'));
                 const stepIdx = c.step || c.stepIndex || null;
                 const storyNum = c.sn || c.storyNumber || null;
-                const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                let normalizedUrl = (c.u && /^file:\/\/\/android_asset\//i.test(c.u)) ? c.u.replace(/^file:\/\/\/android_asset\//i, '') : c.u;
-                if (isStoryCard && (!normalizedUrl || /^file:/i.test(normalizedUrl)) && storyNum) {
-                  normalizedUrl = `${isLocalhost ? '/' : ''}stories/story_${storyNum}_step_${stepIdx || 1}.webp`;
-                } else if (isStoryCard && normalizedUrl && normalizedUrl.startsWith('/stories/') && !isLocalhost) {
-                  normalizedUrl = normalizedUrl.slice(1);
-                }
+                const normalizedUrl = (isStoryCard || (typeof c.u === 'string' && /stories\//i.test(c.u)))
+                  ? normalizePortalStoryUrl(c.u, storyNum, stepIdx)
+                  : ((c.u && /^file:\/\/\/android_asset\//i.test(c.u)) ? c.u.replace(/^file:\/\/\/android_asset\//i, '') : c.u);
                 const symbolUrl = isStoryCard ? normalizedUrl : (slug ? getMulberrySymbolUrl(slug) : (typeof c.id === 'number' ? `https://static.arasaac.org/pictograms/${c.id}/${c.id}_300.png` : null));
                 const isPhoto = (c.m === 'photo' || c.activeMode === 'photo');
                 return {
@@ -19567,7 +19723,8 @@ Rules:
                   };
                 }
                 if (t.type === 'story' && (t.storyNumber || t.imageUrl || t.url)) {
-              const storyImg = t.imageUrl || t.url || (t.storyNumber ? `/stories/story_${t.storyNumber}_step_${t.stepIndex || 1}.webp` : null);
+              const rawStoryImg = t.imageUrl || t.url || (t.storyNumber ? `/stories/story_${t.storyNumber}_step_${t.stepIndex || 1}.webp` : null);
+              const storyImg = normalizePortalStoryUrl(rawStoryImg, t.storyNumber, t.stepIndex);
               return {
                 ...t,
                 type: 'story',
