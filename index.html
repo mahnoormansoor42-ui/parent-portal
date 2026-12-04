@@ -1542,7 +1542,7 @@
 
               <!-- Target Textarea -->
               <div>
-                <textarea id="entry-target" rows="2" oninput="syncMultiGoalPerformanceInputs(); if(typeof updatePhonologyQuickBarChips==='function') updatePhonologyQuickBarChips();" placeholder="e.g. Sounds (/s/), Words (cup, key), Phrases (I see a cat), Sentences, or Story narrative..." 
+                <textarea id="entry-target" rows="2" oninput="syncMultiGoalPerformanceInputs(); if(typeof updatePhonologyQuickBarChips==='function') updatePhonologyQuickBarChips(); if(typeof syncWebMilestoneGoalTitles==='function') syncWebMilestoneGoalTitles();" placeholder="e.g. Sounds (/s/), Words (cup, key), Phrases (I see a cat), Sentences, or Story narrative..." 
                   class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none resize-y min-h-[46px] leading-relaxed transition"></textarea>
 
                 <!-- Quick 1-Tap Phonological Minimal Pair Contrast Bar -->
@@ -3925,7 +3925,14 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       if (!query || typeof query !== 'string') return null;
       const rawClean = query.toLowerCase().trim();
       if (!rawClean) return null;
+      const hasExplicitStoryWord = /\b(?:story|stories|narrative|kahani|sequencing|retell)\b/i.test(rawClean);
       if (rawClean.includes('➔') || rawClean.includes('->') || /\b(?:minimal\s+pair|command|commands|target\s+words?)\b/i.test(rawClean)) {
+        return null;
+      }
+      if (!hasExplicitStoryWord && /\b(?:target\s+sentences?|sentences?|target\s+phrases?|phrases?|juml(?:ay?|a))\b/i.test(rawClean)) {
+        return null;
+      }
+      if (/^practice\s+target\s+(?:words|stimuli|goals)\s+(?:during\s+daily\s+routines|at\s+home)\b/i.test(rawClean)) {
         return null;
       }
       if (rawClean.includes(',') && !rawClean.includes('story') && !rawClean.includes('routine')) {
@@ -4124,17 +4131,23 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         let matchedNouns = 0;
         let matchedVerbs = 0;
 
+        const hasWholeToken = (corpus, tok) => {
+          if (!tok) return false;
+          const escaped = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(`\\b${escaped}\\b`, 'i').test(corpus);
+        };
+
         // Trigger combinations: Noun + Verb in same trigger
         for (let j = 0; j < rTriggers.length; j++) {
           const t = rTriggers[j];
           let nInT = 0;
           for (let k = 0; k < nounTokens.length; k++) {
             const n = nounTokens[k];
-            if (t.includes(n) || (synonymMap[n] && t.includes(synonymMap[n]))) nInT++;
+            if (hasWholeToken(t, n) || (synonymMap[n] && hasWholeToken(t, synonymMap[n]))) nInT++;
           }
           let vInT = 0;
           for (let k = 0; k < verbTokens.length; k++) {
-            if (t.includes(verbTokens[k])) vInT++;
+            if (hasWholeToken(t, verbTokens[k])) vInT++;
           }
           if (nInT > 0 && vInT > 0) {
             score += 35;
@@ -4147,7 +4160,7 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         for (let k = 0; k < nounTokens.length; k++) {
           const n = nounTokens[k];
           const syn = synonymMap[n];
-          const matchesText = (target) => target.includes(n) || (syn && target.includes(syn));
+          const matchesText = (target) => hasWholeToken(target, n) || (syn && hasWholeToken(target, syn));
 
           if (matchesText(rId) || matchesText(rTitle)) {
             score += 30;
@@ -4167,13 +4180,13 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         // Moderate points for action verbs
         for (let k = 0; k < verbTokens.length; k++) {
           const v = verbTokens[k];
-          if (rId.includes(v) || rTitle.includes(v)) {
+          if (hasWholeToken(rId, v) || hasWholeToken(rTitle, v)) {
             score += 5;
             matchedVerbs++;
-          } else if (rTriggers.some(t => t.includes(v))) {
+          } else if (rTriggers.some(t => hasWholeToken(t, v))) {
             score += 3;
             matchedVerbs++;
-          } else if (fullCorpus.includes(v)) {
+          } else if (hasWholeToken(fullCorpus, v)) {
             score += 2;
             matchedVerbs++;
           }
@@ -4284,6 +4297,26 @@ function toggleMinimalPairImageMode(cardIdx, side) {
               pct: g.pct,
               promptLevel: 'Forward Focus Cue',
               parentTip: 'Pani ziada pilayein; cheekhne se guraiz karein aur gale par zor dale baghair aawaz nikalne dein.'
+            });
+          } else if (typeof isWebNonAcousticGoal === 'function' && isWebNonAcousticGoal(g)) {
+            const rawCmds = (g.items || []).filter(c => c && (typeof isCategoryHeadingOnly !== 'function' || !isCategoryHeadingOnly(c)));
+            const cmdList = rawCmds.length > 0 ? rawCmds : [g.title];
+            multiTargets.push({
+              type: 'command_checklist',
+              goalIndex: g.goalIndex,
+              goalTitle: g.title,
+              domain: g.domain || 'language',
+              domainEmoji: g.domainEmoji || '💬',
+              domainLabel: g.domainLabel || 'Clinical Care & Strategy',
+              commands: cmdList,
+              raw: g.fullText,
+              text: g.title,
+              label: g.domainLabel || 'Clinical Strategy Checklist',
+              keyWord: 'strategy',
+              speakText: cmdList.join('. '),
+              pct: g.pct,
+              promptLevel: 'Clinician & Parent Guidance',
+              parentTip: 'Rozmarrah routine mein aaraam aur sabr ke sath practice aur rehnumai jari rakhein.'
             });
           } else if (g.modality === 'minimal_pairs') {
             const hintProc = (typeof detectPhonologicalProcess === 'function') ? (detectPhonologicalProcess(g.fullText) || '') : '';
@@ -4415,18 +4448,26 @@ function toggleMinimalPairImageMode(cardIdx, side) {
             }
           } else {
             // Visual Flashcards (Articulation / Words / Phrases / Sentences)
+            const goalMeta = `${g.title || ''} ${g.domainLabel || ''}`;
+            const goalDeclaresSentences = /\b(?:sentences?|juml(?:ay?|a))\b/i.test(goalMeta);
+            const goalDeclaresPhrases = /\b(?:phrases?|fiqr(?:ay?|a))\b/i.test(goalMeta);
+            const clauseMarkers = new Set(['is','are','am','was','were','has','have','had','can','will','do','does','did','this','that','the','she','he','they','i','we','you','it']);
             for (const item of g.items) {
               const clean = item.trim();
               if (!clean) continue;
-              const isSentence = clean.split(/\s+/).length >= 4;
+              const words = clean.split(/\s+/).filter(Boolean);
+              const hasClause = words.some(w => clauseMarkers.has(w.toLowerCase().replace(/[^a-z]/g, '')));
+              const targetType = (goalDeclaresSentences || words.length >= 4 || (words.length >= 2 && (hasClause || /[!?]$/.test(clean))))
+                ? 'sentence'
+                : ((goalDeclaresPhrases || (words.length >= 2 && words.length <= 3)) ? 'phrase' : 'word');
               const kw = (typeof findKeyContentWord === 'function') ? findKeyContentWord(clean) : clean;
               multiTargets.push({
-                type: isSentence ? 'sentence' : 'word',
+                type: targetType,
                 goalIndex: g.goalIndex,
                 goalTitle: g.title,
                 raw: clean,
                 text: clean,
-                label: isSentence ? `"${clean}"` : clean.toUpperCase(),
+                label: targetType === 'sentence' ? `"${clean}"` : clean.toUpperCase(),
                 keyWord: kw,
                 speakText: clean
               });
@@ -4599,6 +4640,27 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         }];
       }
 
+      if (typeof isWebNonAcousticInstructionGoal === 'function' && isWebNonAcousticInstructionGoal(scanPrimary)) {
+        const cleanScan = (sourceText.includes(':') ? sourceText.split(/[:\-–]/).slice(1).join(':') : sourceText).trim();
+        const extracted = cleanScan.split(/[,;\n\r•]+/).map(s => s.trim().replace(/^\d+[\.\)]\s*/, '')).filter(s => s.length > 1 && (typeof isCategoryHeadingOnly !== 'function' || !isCategoryHeadingOnly(s)));
+        const items = extracted.length > 0 ? extracted : [sourceText];
+        const titlePart = sourceText.includes(':') ? sourceText.split(':')[0].trim() : 'Clinical Care & Strategy Checklist';
+        return [{
+          type: 'command_checklist',
+          raw: sourceText,
+          text: titlePart,
+          label: titlePart,
+          domain: 'language',
+          domainEmoji: '💬',
+          domainLabel: 'Clinical Care & Strategy',
+          commands: items,
+          keyWord: 'strategy',
+          speakText: items.join('. '),
+          goalTitle: titlePart,
+          parentTip: 'Rozmarrah routine mein aaraam aur sabr ke sath practice aur rehnumai jari rakhein.'
+        }];
+      }
+
       // 0. TIER 1: Dedicated Sound & Syllables Drill Check
       const soundMatch = (targetText || sourceText).match(/\/([a-zA-Z0-9]+)\/\s*(?:sound)?/i) || 
                          (targetText || sourceText).match(/\b([a-zA-Z])\s+sound\b/i);
@@ -4617,12 +4679,16 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         }];
       }
 
-      // 1. TIER 4: Explicit Sentence Group (Check targetText or sourceText)
-      const sentGroupMatch = (targetText || '').match(/^(?:target\s+sentences?|sentences?|jumlay?)\s*[:\-–]?\s*([\s\S]+)/i) ||
-                             sourceText.match(/^(?:target\s+sentences?|sentences?|jumlay?)\s*[:\-–]?\s*([\s\S]+)/i);
-      if (sentGroupMatch) {
-        const rawContent = (homeText && !homeText.toLowerCase().includes('target sentences') ? homeText : sentGroupMatch[1]).trim();
-        const rawSents = rawContent.split(/(?<=[.!?])\s+|[;\n]+|,\s*(?=(?:this|that|the|she|he|they|it|we|i|[A-Z][a-z]+)\s+(?:is|are|was|were|has|have|can|will|went|saw))\b|[.!?]+/).map(s => s.trim()).filter(s => s.length > 3);
+      // 1. TIER 4: Explicit Sentence Group (Check targetText or non-boilerplate sourceText)
+      const sentGroupRegex = /^(?:target\s+sentences?|sentences?|jumlay?)\s*[:\-–]?\s*([\s\S]+)/i;
+      const sentGroupMatch = (targetText || '').trim().match(sentGroupRegex) ||
+                             sourceText.match(sentGroupRegex);
+      if (sentGroupMatch && !/(?:["'“][^"'“”]+["'”])/.test(sentGroupMatch[1])) {
+        const isGenericHome = !homeText || homeText.toLowerCase().includes('target sentences') ||
+          /^practice\s+target\s+(?:words|stimuli|goals)\b/i.test(homeText.trim()) ||
+          /\b(?:times\s+a\s+day|once|twice|thrice|daily|minutes?|hours?|din\s+mein|rozana)\b/i.test(homeText);
+        const rawContent = (!isGenericHome && !sentGroupRegex.test((targetText || '').trim()) ? homeText : sentGroupMatch[1]).trim();
+        const rawSents = rawContent.split(/(?<=[.!?])(?:\s+|(?=[A-Z]))|[;\n]+|,\s*(?=(?:this|that|the|she|he|they|it|we|i|[A-Z][a-z]+)\s+(?:is|are|was|were|has|have|can|will|went|saw))\b|[.!?]+/).map(s => s.trim().replace(/[.!?]+$/, '').trim()).filter(s => s.length > 3);
         if (rawSents.length > 0) {
           return rawSents.map(s => {
             const clean = s.endsWith('.') ? s : `${s}.`;
@@ -4641,9 +4707,14 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       }
 
       // 2. TIER 5: Story / Narrative retell & sequencing cards
-      const directMatchedRoutine = (typeof findMatchingStoryWeb === 'function') ? (findMatchingStoryWeb(targetText) || findMatchingStoryWeb(sourceText)) : null;
+      const targetIsExplicitSentenceOrPhrase = /^(?:target\s+)?(?:sentences?|phrases?|juml(?:ay?|a)|fiqr(?:ay?|a))\s*[:\-–]/i.test((targetText || '').trim());
+      const directMatchedRoutine = (typeof findMatchingStoryWeb === 'function')
+        ? (findMatchingStoryWeb(targetText) || (!targetIsExplicitSentenceOrPhrase ? findMatchingStoryWeb(sourceText) : null))
+        : null;
       const storyPrefixRegex = /^(?:target\s+story|story\s*\/\s*narrative|the\s+story\s+was|story|narrative|stories|routine|routines|kahani)(?:\s*\d+)?\s*[:\-–]?\s*/i;
-      const isStory = !!directMatchedRoutine || storyPrefixRegex.test(sourceText) || storyPrefixRegex.test(targetText) || (typeof isStoryOrNarrative === 'function' && (isStoryOrNarrative(sourceText) || isStoryOrNarrative(targetText)));
+      const isStory = !!directMatchedRoutine || storyPrefixRegex.test(targetText) ||
+        (!targetIsExplicitSentenceOrPhrase && storyPrefixRegex.test(sourceText)) ||
+        (typeof isStoryOrNarrative === 'function' && (isStoryOrNarrative(targetText) || (!targetIsExplicitSentenceOrPhrase && isStoryOrNarrative(sourceText))));
 
       if (isStory) {
         let cleanStory = (storyPrefixRegex.test(sourceText) ? sourceText : targetText).replace(storyPrefixRegex, '').trim();
@@ -4937,8 +5008,13 @@ function toggleMinimalPairImageMode(cardIdx, side) {
             });
           }
         } else if (itemTokens.length >= 2 && itemTokens.length <= 4) {
-          // Check for sentence markers (pronouns, copula verbs, etc.)
-          const hasSentenceMarkers = itemTokens.some(tok => ['is', 'are', 'am', 'was', 'were', 'this', 'that', 'the', 'she', 'he', 'they', 'i', 'we'].includes(tok.toLowerCase()));
+          // Check for sentence markers; trailing period at end of a comma phrase list must not convert a 2-word phrase into a sentence
+          const cleanTokens = itemTokens.map(tok => tok.toLowerCase().replace(/[^a-z]/g, ''));
+          const hasClauseMarker = cleanTokens.some(tok => ['is', 'are', 'am', 'was', 'were', 'this', 'that', 'the', 'she', 'he', 'they', 'i', 'we', 'you', 'it', 'have', 'has', 'had', 'can', 'will', 'do', 'does', 'did'].includes(tok));
+          const hasStrongSentencePunct = /[!?]$/.test(stripped) ||
+            (rawItems.length === 1 && itemTokens.length >= 3 && stripped.endsWith('.')) ||
+            /^(?:sentence|jumla)\b/i.test(String(sourceText || '').trim());
+          const hasSentenceMarkers = hasStrongSentencePunct || hasClauseMarker;
           if (hasSentenceMarkers) {
             const clean = stripped.trim();
             const cleanWithPunct = (clean.endsWith('.') || clean.endsWith('!') || clean.endsWith('?')) ? clean : `${clean}.`;
@@ -7045,11 +7121,11 @@ function toggleMinimalPairImageMode(cardIdx, side) {
 
                         return `
                         <div class="col-span-full bg-gradient-to-b from-indigo-50/50 via-white to-purple-50/30 border border-indigo-200 rounded-xl p-3 shadow-2xs space-y-2.5">
-                          <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                            <span class="text-[9.5px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                              <span>${domainIcon}</span> <span>${escapeHtmlSafe(domainTitle)}</span>
+                          <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-1.5">
+                            <span class="text-[9.5px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 min-w-0">
+                              <span class="shrink-0">${domainIcon}</span> <span class="truncate">${escapeHtmlSafe(domainTitle)}</span>
                             </span>
-                            <span class="text-[8.5px] font-bold ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${domainBadge}</span>
+                            <span class="text-[8.5px] font-bold shrink-0 whitespace-nowrap ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${domainBadge}</span>
                           </div>
                           <div class="text-[9.5px] font-semibold text-slate-600">${escapeHtmlSafe(subNotice)}</div>
                           <div class="space-y-1.5">
@@ -7313,23 +7389,31 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         function getAudioForGoal(gNum) {
           const tagged = allAudio.find(a => a.toLowerCase().startsWith(`g${gNum}::`));
           if (tagged) return tagged.replace(/^g\d+::/i, '');
+          const hasAnyTags = allAudio.some(a => /^g\d+::/i.test(a));
+          if (hasAnyTags) return null;
           const untagged = (allAudio.length >= spokenGoals.length) ? allAudio[gNum - 1] : (gNum === 1 ? allAudio[0] : null);
           return untagged ? untagged.replace(/^g\d+::/i, '') : null;
         }
 
         let tracksHtml = '';
         if (hasMultiGoals) {
-          const receptiveGoals = parsedGoals.filter(g => g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title));
-          const spokenGoals = parsedGoals.filter(g => !(g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title)));
+          const isNonAc = (g) => (typeof isWebNonAcousticGoal === 'function')
+            ? isWebNonAcousticGoal(g)
+            : (g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title));
+          const receptiveGoals = parsedGoals.filter(isNonAc);
+          const spokenGoals = parsedGoals.filter(g => !isNonAc(g));
 
-          const receptiveParts = receptiveGoals.map(g => `
+          const receptiveParts = receptiveGoals.map(g => {
+            const isRecCmd = g.isReceptive || g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title || '');
+            return `
             <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-lg p-2.5 flex items-center justify-between">
               <div>
-                <span class="text-xs font-bold text-indigo-950 block">💬 ${escapeHtmlSafe(g.title || 'Receptive Commands')}: Demonstrated via physical execution</span>
-                <span class="text-[10px] text-indigo-700">✓ Non-vocal receptive trial (Action-based milestone)</span>
+                <span class="text-xs font-bold text-indigo-950 block">${g.domainEmoji || '💬'} ${escapeHtmlSafe(g.title || 'Non-Acoustic Task')}: ${isRecCmd ? 'Demonstrated via physical execution' : 'Completed via instruction / counseling'}</span>
+                <span class="text-[10px] text-indigo-700">${isRecCmd ? '✓ Non-vocal receptive trial (Action-based milestone)' : '✓ Non-acoustic clinical care / strategy goal (No audio required)'}</span>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
 
           let spokenIdx = 0;
           const spokenParts = spokenGoals.map((g, sIdx) => {
@@ -10092,8 +10176,53 @@ function toggleMinimalPairImageMode(cardIdx, side) {
     let currentPlayingMilestoneIdx = null;
     let currentPlayingMilestoneType = null;
 
+    function isWebNonAcousticInstructionGoal(goalText, domain = '', modality = '', isReceptiveFlag = false) {
+      if (isReceptiveFlag || modality === 'written_commands' || modality === 'receptive_command' || domain === 'receptive') return true;
+      const t = String(goalText || '').trim();
+      if (!t) return false;
+      const hasExplicitSpokenStimulus = /\/[a-zA-Z]+\//.test(t) ||
+        /\b(?:words?|phrases?|sentences?|story|narrative|minimal\s+pairs?|pronounce|phonation|vowel\s+prolongation|humming|pitch\s+glide|mpt|s\/z|easy\s+onset|gentle\s+onset|light\s+(?:articulatory\s+)?contact|pacing|one\s+breath|breath\s+support|vocal\s+function|resonant\s+voice)\b/i.test(t);
+
+      if (/\b(?:receptive(?:\s+language|\s+commands?|\s+task)?|command\s+following|following\s+(?:directions?|instructions?|commands?)|routine\s+commands?|auditory\s+comprehension|auditory\s+discrimination|same\s+or\s+different|(?:1|2|3|one|two|three|multi)[\s-]step\s+(?:routine\s+)?(?:commands?|directions?|instructions?)|pointing\s+to|picture\s+identification|object\s+identification|body\s+part\s+identification)\b/i.test(t) &&
+          !/\b(?:words?|phrases?|sentences?|story|minimal\s+pairs?|articulation|fluency|stammer|stutter|voice)\b/i.test(t)) {
+        return true;
+      }
+      if (/\b(?:voice\s+hygiene|vocal\s+hygiene|hygiene\s+awareness|vocal\s+awareness|vocal\s+care|vocal\s+rest|hydration|avoid\s+yelling|avoid\s+screaming|voice\s+(?:education|counsel(?:ing|ling)?)|posture\s*(?:&|and)\s*relaxation|shoulder\s+relaxation)\b/i.test(t) && !hasExplicitSpokenStimulus) return true;
+      if (/\b(?:parent\s+(?:counsel(?:ing|ling)?|education|coaching|awareness|training)|caregiver\s+(?:counsel(?:ing|ling)?|coaching|training)|indirect\s+therapy|stuttering\s+awareness|avoid\s+interrupting|environment(?:al)?\s+modification)\b/i.test(t) && !hasExplicitSpokenStimulus) return true;
+      if (/\b(?:oral\s+motor|tongue\s+(?:elevation|lateralization|protrusion|exercise)|lip\s+(?:rounding|closure|seal|exercise)|jaw\s+stability|blowing\s+(?:bubbles?|horn|exercise)|articulatory\s+placement\s+(?:instruction|only)|mirror\s+placement)\b/i.test(t) && !hasExplicitSpokenStimulus) return true;
+      if (/\b(?:eye\s+contact|joint\s+attention|motor\s+imitation|gesture\s+imitation|pecs\b|communication\s+board|symbol\s+pointing|non[\s-]verbal)\b/i.test(t) && !hasExplicitSpokenStimulus) return true;
+      return false;
+    }
+
+    function isWebNonAcousticGoal(g) {
+      if (!g) return false;
+      return isWebNonAcousticInstructionGoal(`${g.title || ''} ${g.fullText || ''}`, g.domain || '', g.modality || '', Boolean(g.isReceptive));
+    }
+
+    function isWebWordListGuidedGoal(g) {
+      if (!g || isWebNonAcousticGoal(g)) return false;
+      if (g.domain === 'fluency' || g.modality === 'fluency_strategy') return false;
+      if (g.domain === 'voice' || g.modality === 'voice_target') return false;
+      const combined = `${g.title || ''} ${g.fullText || ''}`;
+      if (/\b(?:fluency|stutter(?:ing)?|stammer(?:ing)?|easy\s+onset|gentle\s+onset|light\s+(?:articulatory\s+)?contact|pacing|breath\s+support|one\s+breath|voice|vocal|hygiene|oral\s+motor|counsel(?:ing|ling)?|awareness|receptive|command|following)\b/i.test(combined) &&
+          g.modality !== 'story' && g.modality !== 'minimal_pairs') {
+        return false;
+      }
+      const cleanItems = (g.items || []).filter(w => String(w || '').trim() && (typeof isCategoryHeadingOnly !== 'function' || !isCategoryHeadingOnly(w)));
+      return cleanItems.length > 1;
+    }
+
     function getMilestoneGoalTitle(trialIndex) {
       const targetVal = (document.getElementById('entry-target')?.value || '').trim();
+      if (targetVal && typeof parseSessionGoals === 'function') {
+        const parsed = parseSessionGoals(targetVal, '');
+        if (parsed.length > 0) {
+          const speechGoals = parsed.filter(g => !isWebNonAcousticGoal(g));
+          const eligible = speechGoals.length > 0 ? speechGoals : parsed;
+          const g = eligible[trialIndex % eligible.length];
+          return `${g.domainEmoji || '🎯'} Goal ${g.goalIndex}: ${g.title}`;
+        }
+      }
       const rawLines = targetVal.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
       if (rawLines.length > trialIndex) {
         const cleanLine = rawLines[trialIndex].replace(/^(?:Goal|Target|\d+)[\s:\.\-]+/i, '').trim();
@@ -10129,12 +10258,15 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       'Vocal Fatigue'
     ];
 
-    function isFluencySessionText(text) {
-      return /\b(?:fluency|stutter(?:ing)?|stammer(?:ing)?|dysfluen|easy\s*onset|smooth\s*speech|prolongation|silent\s*block|pacing)\b/i.test(text || '');
-    }
+    const EXPLICIT_STAMMER_KW_RE = /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|dysfluen\w*|cluttering)\b/i;
 
     function isVoiceSessionText(text) {
-      return /\b(?:voice|vocal\s+(?:hygiene|clarity|fold|quality|fatigue|strain|onset|resonance|control)|resonanc(?:e|t)|humming|phonation|glottal|pitch\s+(?:stability|break|range)|hoarse(?:ness)?|breath(?:y|iness)|mpt|s\/z|dysphon)\b/i.test(text || '');
+      return /\b(?:voice|vocal\s+(?:hygiene|clarity|fold|quality|fatigue|strain|onset|resonance|control)|resonanc(?:e|t)|humming|phonation|glottal|pitch\s+(?:stability|break|range)|hoarse(?:ness)?|breath(?:y|iness)|mpt|s\/z|vowel\s+prolongation|phonatory|sovt|dysphon)\b/i.test(text || '');
+    }
+
+    function isFluencySessionText(text) {
+      if (isVoiceSessionText(text) && !EXPLICIT_STAMMER_KW_RE.test(text || '')) return false;
+      return /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|dysfluen|easy\s*onset|smooth\s*speech|prolongation|silent\s*block|pacing)\b/i.test(text || '');
     }
 
     /** Resolves the selected 1-based goalIndex for a recorded Web milestone trial (never relying on recording order alone). */
@@ -10158,25 +10290,67 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       return (fallbackZeroIdx || 0) + 1;
     }
 
+    function buildWebTaggedMilestoneAudioPayload(milestones, fullTarget) {
+      if (!Array.isArray(milestones) || milestones.length === 0) return '';
+      const ordered = new Map();
+      milestones.forEach((ms, mi) => {
+        if (!ms || !ms.childUrl) return;
+        const preferred = resolveWebMilestoneGoalIndex(ms, mi, fullTarget);
+        if (!ordered.has(preferred) || ordered.get(preferred) === ms.childUrl) {
+          ordered.set(preferred, ms.childUrl);
+          return;
+        }
+        for (const v of ordered.values()) {
+          if (v === ms.childUrl) return;
+        }
+        const maxKey = ordered.size > 0 ? Math.max(...ordered.keys()) : 0;
+        ordered.set(Math.max(preferred, maxKey) + 1, ms.childUrl);
+      });
+      return Array.from(ordered.entries()).map(([gNum, u]) => `g${gNum}::${u}`).join('||');
+    }
+
+    function syncWebMilestoneGoalTitles() {
+      if (!Array.isArray(window.sessionMilestones) || window.sessionMilestones.length === 0) return;
+      const targetVal = (document.getElementById('entry-target')?.value || '').trim();
+      if (!targetVal || typeof parseSessionGoals !== 'function' || typeof getMilestoneGoalTitle !== 'function') return;
+      const parsed = parseSessionGoals(targetVal, '');
+      if (parsed.length > 1) {
+        let changed = false;
+        window.sessionMilestones.forEach((ms, idx) => {
+          if (ms && !ms.hasManualGoalSelection) {
+            const nextTitle = getMilestoneGoalTitle(idx);
+            if (nextTitle && nextTitle !== ms.goalTitle) {
+              ms.goalTitle = nextTitle;
+              changed = true;
+            }
+          }
+        });
+        if (changed && typeof renderSessionMilestones === 'function') renderSessionMilestones();
+      }
+    }
+
     /** Strictly resolves whether a specific milestone trial belongs to a Fluency/Stammering goal (prevents comorbidity bleed). */
     function isMilestoneTrialFluency(m, fullTarget) {
       const parsedGoals = (typeof parseSessionGoals === 'function') ? parseSessionGoals(fullTarget || '', '') : [];
       const hasMultiGoals = parsedGoals.length > 1;
       const titleStr = (m && m.goalTitle) ? String(m.goalTitle).trim() : '';
+      const goalIsExplicitFluency = (g) => {
+        if (!g) return false;
+        const gTxt = `${g.title || ''} ${g.fullText || ''}`;
+        const gIsVoice = g.domain === 'voice' || g.modality === 'voice_target' || (isVoiceSessionText(gTxt) && !EXPLICIT_STAMMER_KW_RE.test(gTxt));
+        if (gIsVoice) return false;
+        return g.domain === 'fluency' || g.modality === 'fluency_strategy' || isFluencySessionText(gTxt);
+      };
       if (titleStr) {
         const explicitMatch = titleStr.match(/\bGoal\s*(\d+)\b/i);
         const byNum = explicitMatch ? parsedGoals.find(g => g.goalIndex === parseInt(explicitMatch[1], 10)) : null;
-        if (byNum) {
-          return byNum.domain === 'fluency' || byNum.modality === 'fluency_strategy' || isFluencySessionText(`${byNum.title} ${byNum.fullText}`);
-        }
+        if (byNum) return goalIsExplicitFluency(byNum);
         const cleanTitle = titleStr.replace(/^[🗣️💬🔄🎙️🌊🎯📖🏆✅\s]+/, '').trim().toLowerCase();
         const byTitle = parsedGoals.find(g => {
           const gt = (g.title || '').trim().toLowerCase();
           return gt && (cleanTitle === gt || cleanTitle.includes(gt) || gt.includes(cleanTitle));
         });
-        if (byTitle) {
-          return byTitle.domain === 'fluency' || byTitle.modality === 'fluency_strategy' || isFluencySessionText(`${byTitle.title} ${byTitle.fullText}`);
-        }
+        if (byTitle) return goalIsExplicitFluency(byTitle);
         if (hasMultiGoals) return isFluencySessionText(titleStr);
       }
       if (hasMultiGoals) return false;
@@ -10187,24 +10361,25 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       const parsedGoals = (typeof parseSessionGoals === 'function') ? parseSessionGoals(fullTarget || '', '') : [];
       const hasMultiGoals = parsedGoals.length > 1;
       const titleStr = (m && m.goalTitle) ? String(m.goalTitle).trim() : '';
+      const goalIsExplicitVoice = (g) => {
+        if (!g) return false;
+        const gTxt = `${g.title || ''} ${g.fullText || ''}`;
+        return g.domain === 'voice' || g.modality === 'voice_target' || (isVoiceSessionText(gTxt) && !EXPLICIT_STAMMER_KW_RE.test(gTxt));
+      };
       if (titleStr) {
         const explicitMatch = titleStr.match(/\bGoal\s*(\d+)\b/i);
         const byNum = explicitMatch ? parsedGoals.find(g => g.goalIndex === parseInt(explicitMatch[1], 10)) : null;
-        if (byNum) {
-          return byNum.domain === 'voice' || byNum.modality === 'voice_target' || isVoiceSessionText(`${byNum.title} ${byNum.fullText}`);
-        }
+        if (byNum) return goalIsExplicitVoice(byNum);
         const cleanTitle = titleStr.replace(/^[🗣️💬🔄🎙️🌊🎯📖🏆✅\s]+/, '').trim().toLowerCase();
         const byTitle = parsedGoals.find(g => {
           const gt = (g.title || '').trim().toLowerCase();
           return gt && (cleanTitle === gt || cleanTitle.includes(gt) || gt.includes(cleanTitle));
         });
-        if (byTitle) {
-          return byTitle.domain === 'voice' || byTitle.modality === 'voice_target' || isVoiceSessionText(`${byTitle.title} ${byTitle.fullText}`);
-        }
-        if (hasMultiGoals) return isVoiceSessionText(titleStr);
+        if (byTitle) return goalIsExplicitVoice(byTitle);
+        if (hasMultiGoals) return isVoiceSessionText(titleStr) && !EXPLICIT_STAMMER_KW_RE.test(titleStr);
       }
       if (hasMultiGoals) return false;
-      return isVoiceSessionText(`${titleStr} ${fullTarget || ''}`);
+      return isVoiceSessionText(`${titleStr} ${fullTarget || ''}`) && !EXPLICIT_STAMMER_KW_RE.test(`${titleStr} ${fullTarget || ''}`);
     }
 
     /** Extracts the audio URL bound specifically to goalIndex (g1::, g2::, ...) without stealing another goal's clip. */
@@ -11531,9 +11706,9 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         const rawTarget = (document.getElementById('entry-target')?.value || (typeof currentSessionData !== 'undefined' && currentSessionData ? currentSessionData.target : '') || '').trim();
         const rawPerf = (document.getElementById('entry-performance')?.value || (typeof currentSessionData !== 'undefined' && currentSessionData ? currentSessionData.score : '') || '').trim();
         if (!rawTarget || typeof parseSessionGoals !== 'function') return [];
-        const goals = parseSessionGoals(rawTarget, rawPerf).filter(g => g && g.domain !== 'receptive' && g.modality !== 'written_commands' && g.domain !== 'fluency' && g.modality !== 'fluency_strategy');
+        const goals = parseSessionGoals(rawTarget, rawPerf).filter(g => g && (typeof isWebNonAcousticGoal !== 'function' || !isWebNonAcousticGoal(g)));
         const g = goals[goalIdx] || goals[0];
-        if (!g || !Array.isArray(g.items)) return [];
+        if (!g || !Array.isArray(g.items) || (typeof isWebWordListGuidedGoal === 'function' && !isWebWordListGuidedGoal(g))) return [];
         return [...new Set(g.items.map(w => String(w || '').trim()).filter(w => w && (typeof isCategoryHeadingOnly !== 'function' || !isCategoryHeadingOnly(w))))];
       } catch (e) {
         return [];
@@ -12150,11 +12325,11 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         );
       }
 
-      const allMilestoneChildUrls = (Array.isArray(window.sessionMilestones) && window.sessionMilestones.length > 0)
-        ? window.sessionMilestones.map((ms, mi) => (ms && ms.childUrl) ? `g${resolveWebMilestoneGoalIndex(ms, mi, target)}::${ms.childUrl}` : null).filter(Boolean)
-        : [];
-      const newAudioPayload = (allMilestoneChildUrls.length > 0)
-        ? allMilestoneChildUrls.join('||')
+      const taggedMilestoneAudio = (Array.isArray(window.sessionMilestones) && window.sessionMilestones.length > 0)
+        ? buildWebTaggedMilestoneAudioPayload(window.sessionMilestones, target)
+        : '';
+      const newAudioPayload = taggedMilestoneAudio
+        ? taggedMilestoneAudio
         : (childAudioBlobUrl ? `g1::${childAudioBlobUrl}` : (currentSessionData.audioUrl || ''));
       const audioToSave = mergeGoalAudioUrls(existingIndex !== -1 ? sessionHistory[existingIndex].audioUrl : '', newAudioPayload);
       const doctorAudioToSave = doctorAudioBlobUrl || currentSessionData.doctorAudioUrl;
@@ -12710,6 +12885,78 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       return 'Structured Clinical Prompting';
     }
 
+    function formatVoiceProlongationTargetWeb(text) {
+      const raw = String(text || '').trim();
+      const lower = raw.toLowerCase();
+      const hasProlongation = lower.includes('prolongation') || lower.includes('prolonation') || lower.includes('prolonged');
+      const hasExplicitVowelKeyword = /\b(?:vowels?|prolong(?:ed|ation)?\s+(?:of\s+)?(?:the\s+)?vowels?)\b/i.test(raw);
+      const sounds = [];
+      const addSound = (s) => { if (s && !sounds.includes(s)) sounds.push(s); };
+
+      const slashMatches = raw.match(/\/([a-zA-Z]{1,3})\//g) || [];
+      slashMatches.forEach(m => addSound('/' + m.slice(1, -1).toLowerCase() + '/'));
+
+      const soundWordMatches = raw.match(/\b(?:sh|ch|th|zh|ng|[b-df-hj-np-tv-z])\s+sounds?\b/gi) || [];
+      soundWordMatches.forEach(m => {
+        const tok = m.trim().split(/\s+/)[0].toLowerCase();
+        addSound('/' + tok + '/');
+      });
+
+      const afterOfRegex = /\b(?:prolon[a-z]*\s+(?:of\s+)?(?:the\s+)?|sounds?\s+of\s+)(?:sound\s+of\s+)?([a-zA-Z\/,\s&]+?)(?=\s+(?:sound|sounds|at|with|using|in|for|accuracy|trials?|during)\b|[.;\n]|$)/gi;
+      let am;
+      while ((am = afterOfRegex.exec(raw)) !== null) {
+        const slice = (am[1] || '').trim();
+        if (!/^vowels?\b/i.test(slice)) {
+          const toks = slice.match(/\b(?:sh|ch|th|zh|ng|[b-z])\b/gi) || [];
+          toks.forEach(t => {
+            const tl = t.toLowerCase();
+            if (tl !== 'a' && tl !== 'i') addSound('/' + tl + '/');
+          });
+        }
+      }
+
+      const mVowels = raw.match(/(?:prolon[a-z]*\s+of\s+vowels?|vowels?|vowel)\s+([a-zA-Z\s&,/]+)/i) ||
+                      raw.match(/(?:prolonged\s+the\s+vowel\s+)([a-zA-Z\s&,/]+)/i);
+      if (mVowels) {
+        const rawV = (mVowels[1] || '').match(/\b([aeiou]+)\b/gi) || [];
+        rawV.forEach(v => addSound('/' + v.charAt(0).toLowerCase() + '/'));
+      }
+
+      const vowelSet = new Set(['/a/','/e/','/i/','/o/','/u/','/aa/','/ee/','/oo/']);
+      const allVowels = sounds.length > 0 && sounds.every(s => vowelSet.has(s));
+      const hasConsonant = sounds.some(s => !vowelSet.has(s));
+
+      if (!hasProlongation && sounds.length === 0) {
+        return {
+          targetGoal: 'Voice Therapy: Vocal Function & Resonant Voice',
+          homeCarryover: 'Practice vocal hygiene & gentle voice onset at home'
+        };
+      }
+      if (sounds.length > 0) {
+        const suffix = ` (${sounds.join(', ')})`;
+        if (!hasConsonant && (allVowels || hasExplicitVowelKeyword)) {
+          return {
+            targetGoal: `Voice Therapy: Vowel Prolongation${suffix}`,
+            homeCarryover: `Practice sustained vowels${suffix} at home using modeling technique`
+          };
+        }
+        return {
+          targetGoal: `Voice Therapy: Sound Prolongation${suffix}`,
+          homeCarryover: `Practice sustained sound prolongation${suffix} at home using modeling technique`
+        };
+      }
+      if (hasExplicitVowelKeyword) {
+        return {
+          targetGoal: 'Voice Therapy: Vowel Prolongation',
+          homeCarryover: 'Practice sustained vowel prolongation at home using modeling technique'
+        };
+      }
+      return {
+        targetGoal: 'Voice Therapy: Sound Prolongation',
+        homeCarryover: 'Practice sustained sound prolongation at home using modeling technique'
+      };
+    }
+
     function resolveGoalCue(goalDomain, goalText, globalCuesStr = '') {
       const segCue = extractCueFromSegment(goalText, goalDomain);
       if (segCue && segCue !== 'Structured Clinical Prompting' && !segCue.includes('&')) {
@@ -12858,17 +13105,9 @@ function toggleMinimalPairImageMode(cardIdx, side) {
             homeTarget = `Practice minimal pair contrasts at home`;
           }
         } else if (segLower.includes('voice') || segLower.includes('vocal') || segLower.includes('prolongation') || segLower.includes('prolonation')) {
-          const mVoiceVowels = segText.match(/(?:vowels?|vowel)\s+([a-zA-Z\s&,/]+)/i);
-          let vowelStr = "";
-          if (mVoiceVowels) {
-            const rawV = mVoiceVowels[1].match(/\b([aeiou]+)\b/gi);
-            if (rawV && rawV.length > 0) {
-              const cleanV = [...new Set(rawV.map(v => '/' + v.charAt(0).toLowerCase() + '/'))];
-              vowelStr = ' (' + cleanV.join(', ') + ')';
-            }
-          }
-          formattedTarget = `Voice Therapy: Vowel Prolongation${vowelStr || ''}`;
-          homeTarget = `Practice sustained vowels${vowelStr || ''} at home using modeling technique`;
+          const parsedVoice = formatVoiceProlongationTargetWeb(segText);
+          formattedTarget = parsedVoice.targetGoal;
+          homeTarget = parsedVoice.homeCarryover;
         } else if (segLower.includes('fluency') || segLower.includes('stutter') || segLower.includes('stammer')) {
           const isParagraph = /paragraph|reading|passage/i.test(segText);
           formattedTarget = isParagraph ? `Stammering / Fluency: Easy Onset & Elimination of Blocks (Paragraph Reading)` : `Stammering / Fluency: Easy Onset & Pacing`;
@@ -13045,7 +13284,7 @@ function toggleMinimalPairImageMode(cardIdx, side) {
       }
 
       // Domain identification upfront for clinical cue isolation
-      const isVoiceSession = /\b(?:the\s+voice\s+goal|voice\s+goal|voice\s+therapy|voice|vocal|glottal|dysphon|hoarseness|laryngeal|vocal fold|pitch glide|humming|prolongation\s+of\s+vowels?|prolonation\s+of\s+vowels?|prolonged\s+the\s+vowel)\b/i.test(normalizedText) && !/\b(?:fluency|stammer|stutter)\b/i.test(normalizedText);
+      const isVoiceSession = /(?:\b(?:the\s+voice\s+goal|voice\s+goal|voice\s+therapy|voice|vocal|glottal|dysphon|hoarseness|laryngeal|vocal fold|pitch glide|humming|prolongation\s+of\s+(?:vowels?|sounds?|[a-z]\s+sound)|prolonation\s+of\s+(?:vowels?|sounds?|[a-z]\s+sound)|prolonged\s+the\s+(?:vowel|sound)|vowel\s+prolongation|sound\s+prolongation)\b|\bprolon[a-z]*\s+of\s+\/[a-z]+\/)/i.test(normalizedText) && !/\b(?:fluency|stammer|stutter)\b/i.test(normalizedText);
       const isFluencySession = !isVoiceSession && /\b(?:fluency|stutter|stammer|dysfluen|cluttering|easy onset|silent block|blocking|repetition of (?:sounds|words))\b/i.test(normalizedText);
       const isPhonoSession = !isVoiceSession && !isFluencySession && /\b(?:phono|fronting|stopping|cluster|gliding|deaffrication|minimal pair|contrast)\b/i.test(normalizedText);
 
@@ -13405,27 +13644,19 @@ function toggleMinimalPairImageMode(cardIdx, side) {
         detectedTier = 'word';
         extractedTarget = `Target Words: ${wordsStr}`;
         extractedHome = wordsStr;
-      } else if (cleanSound || isSound) {
-        detectedTier = 'sound';
-        const soundLabel = cleanSound || '/s/ Sound';
-        extractedTarget = `${soundLabel} (Isolation & Syllables)`;
-        extractedHome = `Practice ${soundLabel} syllables during daily routines`;
       }
       // --- PHYSIOLOGICAL DOMAIN: VOICE THERAPY ---
       else if (isVoiceSession) {
         detectedTier = 'voice';
-        const mVowels = normalizedText.match(/(?:prolon[a-z]*\s+of\s+vowels?|vowels?|vowel)\s+([a-zA-Z\s&,/]+)/i) ||
-                        normalizedText.match(/(?:prolonged\s+the\s+vowel\s+)([a-zA-Z\s&,/]+)/i);
-        let vowelStr = "";
-        if (mVowels) {
-          const rawV = (mVowels[1] || '').match(/\b([aeiou]+)\b/gi);
-          if (rawV && rawV.length > 0) {
-            const cleanV = [...new Set(rawV.map(v => '/' + v.charAt(0).toLowerCase() + '/'))];
-            vowelStr = ' (' + cleanV.join(', ') + ')';
-          }
-        }
-        extractedTarget = `Voice Therapy: Vowel Prolongation${vowelStr || ' (/a/, /e/)'}`;
-        extractedHome = `Practice sustained vowels${vowelStr || ' (/a/, /e/)'} at home using modeling technique`;
+        const parsedVoice = formatVoiceProlongationTargetWeb(normalizedText);
+        extractedTarget = parsedVoice.targetGoal;
+        extractedHome = parsedVoice.homeCarryover;
+      }
+      else if (cleanSound || isSound) {
+        detectedTier = 'sound';
+        const soundLabel = cleanSound || '/s/ Sound';
+        extractedTarget = `${soundLabel} (Isolation & Syllables)`;
+        extractedHome = `Practice ${soundLabel} syllables during daily routines`;
       }
       // --- PHYSIOLOGICAL DOMAIN: FLUENCY / STAMMERING ---
       else if (isFluencySession) {
@@ -13769,18 +14000,9 @@ Rules:
         const isVoice = /\b(?:the\s+voice\s+goal|voice\s+goal|voice\s+therapy|voice|vocal|glottal|dysphon|hoarseness|laryngeal|pitch glide|humming|prolongation\s+of\s+vowels?|prolonation\s+of\s+vowels?|prolonged\s+the\s+vowel)\b/i.test(fullTranscript) && !/\b(?:fluency|stammer|stutter)\b/i.test(fullTranscript);
         const isFluency = !isVoice && /\b(?:fluency|stutter|stammer|dysfluen|cluttering|easy onset|silent block|blocking|repetition of (?:sounds|words))\b/i.test(fullTranscript);
         if (isVoice) {
-          const mVowels = fullTranscript.match(/(?:prolon[a-z]*\s+of\s+vowels?|vowels?|vowel)\s+([a-zA-Z\s&,/]+)/i) ||
-                          fullTranscript.match(/(?:prolonged\s+the\s+vowel\s+)([a-zA-Z\s&,/]+)/i);
-          let vowelStr = "";
-          if (mVowels) {
-            const rawV = (mVowels[1] || '').match(/\b([aeiou]+)\b/gi);
-            if (rawV && rawV.length > 0) {
-              const cleanV = [...new Set(rawV.map(v => '/' + v.charAt(0).toLowerCase() + '/'))];
-              vowelStr = ' (' + cleanV.join(', ') + ')';
-            }
-          }
-          combinedTarget = `Voice Therapy: Vowel Prolongation${vowelStr || ' (/a/, /e/)'}`;
-          if (!combinedHome) combinedHome = `Practice sustained vowels${vowelStr || ' (/a/, /e/)'} at home using modeling technique`;
+          const parsedVoice = formatVoiceProlongationTargetWeb(fullTranscript);
+          combinedTarget = parsedVoice.targetGoal;
+          if (!combinedHome) combinedHome = parsedVoice.homeCarryover;
         } else if (isFluency) {
           const hasParagraph = /\b(?:paragraph|reading|passage)\b/i.test(fullTranscript);
           const hasWords = /\b(?:words?|single\s+words?|partition\s+of\s+words?)\b/i.test(fullTranscript);
@@ -14409,27 +14631,25 @@ Rules:
 
     function stripWordsListFromTarget(target) {
       if (!target) return '';
-      let t = target.trim();
-      if (/^(?:Story\s*\/\s*Narrative|Target\s+Sentences|Target\s+Phrases)\s*:/i.test(t)) {
-        return t;
-      }
-      // Remove trailing parenthetical words list: (Snake, Soap, Stool, Stop)
-      t = t.replace(/\s*\([^\)]*\)\s*$/g, '');
-      // Remove trailing colon words list if present: : Snake, Soap, Stool, Stop
-      if (t.includes(':')) {
-        const parts = t.split(':');
-        const p0 = parts[0].trim().toLowerCase();
-        if (parts.length === 2 && parts[0].trim().length > 0 && p0 !== 'sentence' && p0 !== 'phrase' && p0 !== 'jumla' && !p0.includes('phrase') && !p0.includes('sentence') && isTargetWordList(parts[1])) {
-          t = parts[0].trim();
+      const stripSingleLine = (line) => {
+        let t = (line || '').trim();
+        if (/^(?:Story\s*\/\s*Narrative|Target\s+Sentences|Target\s+Phrases)\s*:/i.test(t)) {
+          return t;
         }
-      } else if (t.includes(' - ')) {
-        const parts = t.split(' - ');
-        const p0 = parts[0].trim().toLowerCase();
-        if (parts.length === 2 && parts[0].trim().length > 0 && p0 !== 'sentence' && p0 !== 'phrase' && p0 !== 'jumla' && !p0.includes('phrase') && !p0.includes('sentence') && isTargetWordList(parts[1])) {
-          t = parts[0].trim();
+        t = t.replace(/\s*\([^\)]*\)\s*$/g, '');
+        const sep = t.includes(':') ? ':' : (t.includes(' - ') ? ' - ' : null);
+        if (sep) {
+          const idx = t.indexOf(sep);
+          const left = t.slice(0, idx).trim();
+          const right = t.slice(idx + sep.length).trim();
+          const p0 = left.toLowerCase();
+          if (left.length > 0 && !/\b(?:sentences?|phrases?|juml(?:ay?|a)|story|narrative|routines?)\b/i.test(p0) && isTargetWordList(right)) {
+            t = left;
+          }
         }
-      }
-      return t.trim();
+        return t.trim();
+      };
+      return target.split(/\r?\n/).map(stripSingleLine).join('\n').trim();
     }
 
     function cleanWebClinicalHome(rawHome) {
@@ -14536,7 +14756,7 @@ Rules:
         hasExplicitNext: !!rawNext,
         hasAudio: !!((Array.isArray(window.sessionMilestones) && window.sessionMilestones.length > 0) || childAudioBlobUrl || currentSessionData.audioUrl || currentSessionData.hasAudio),
         audioUrl: ((Array.isArray(window.sessionMilestones) && window.sessionMilestones.length > 0)
-          ? window.sessionMilestones.map(m => m.childUrl).filter(Boolean).join('||')
+          ? (buildWebTaggedMilestoneAudioPayload(window.sessionMilestones, rawTarget || target) || window.sessionMilestones.map(m => m.childUrl).filter(Boolean).join('||'))
           : (childAudioBlobUrl || currentSessionData.audioUrl)),
         doctorAudioUrl: doctorAudioBlobUrl || currentSessionData.doctorAudioUrl,
         fullAudioUrl: childFullAudioBlobUrl || currentSessionData.fullAudioUrl,
@@ -15121,11 +15341,11 @@ Rules:
 
           cmdContainer.innerHTML = `
             <div class="border border-indigo-200 bg-gradient-to-b from-indigo-50/50 via-white to-purple-50/30 rounded-xl p-3 shadow-xs space-y-2.5">
-              <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                <span class="text-[10px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                  <span>${domainIcon}</span> <span>${escapeHtmlSafe(domainTitle)}</span>
+              <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-1.5">
+                <span class="text-[10px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 min-w-0">
+                  <span class="shrink-0">${domainIcon}</span> <span class="truncate">${escapeHtmlSafe(domainTitle)}</span>
                 </span>
-                <span class="text-[9.5px] font-bold ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${activeGoal?.pct ? activeGoal.pct + '% Accuracy' : domainBadge}</span>
+                <span class="text-[9.5px] font-bold shrink-0 whitespace-nowrap ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${activeGoal?.pct ? activeGoal.pct + '% Accuracy' : domainBadge}</span>
               </div>
               <div class="text-[9.5px] font-semibold text-slate-600">${escapeHtmlSafe(subNotice)}</div>
               <div class="space-y-1.5">
@@ -15231,11 +15451,11 @@ Rules:
 
           return `
           <div class="col-span-full bg-gradient-to-b from-indigo-50/50 via-white to-purple-50/30 border border-indigo-200 rounded-xl p-3 shadow-2xs space-y-2.5">
-            <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-              <span class="text-[9.5px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                <span>${domainIcon}</span> <span>${escapeHtmlSafe(domainTitle)}</span>
+            <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-1.5">
+              <span class="text-[9.5px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0">${domainIcon}</span> <span class="truncate">${escapeHtmlSafe(domainTitle)}</span>
               </span>
-              <span class="text-[8.5px] font-bold ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${domainBadge}</span>
+              <span class="text-[8.5px] font-bold shrink-0 whitespace-nowrap ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${domainBadge}</span>
             </div>
             <div class="text-[9.5px] font-semibold text-slate-600">${escapeHtmlSafe(subNotice)}</div>
             <div class="space-y-1.5">
@@ -19872,11 +20092,11 @@ Rules:
 
           cmdContainer.innerHTML = `
             <div class="border border-indigo-200 bg-gradient-to-b from-indigo-50/50 via-white to-purple-50/30 rounded-xl p-3 shadow-xs space-y-2.5">
-              <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                <span class="text-[10px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                  <span>${domainIcon}</span> <span>${escapeHtmlSafe(domainTitle)}</span>
+              <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-1.5">
+                <span class="text-[10px] font-black uppercase text-indigo-950 bg-indigo-100 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 min-w-0">
+                  <span class="shrink-0">${domainIcon}</span> <span class="truncate">${escapeHtmlSafe(domainTitle)}</span>
                 </span>
-                <span class="text-[9.5px] font-bold ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${activeGoal?.pct ? activeGoal.pct + '% Accuracy' : domainBadge}</span>
+                <span class="text-[9.5px] font-bold shrink-0 whitespace-nowrap ${isFluency ? 'text-sky-700 bg-sky-50 border-sky-200' : (isVoice ? 'text-pink-700 bg-pink-50 border-pink-200' : 'text-indigo-700 bg-white border-indigo-200')} border px-2 py-0.5 rounded-full">${activeGoal?.pct ? activeGoal.pct + '% Accuracy' : domainBadge}</span>
               </div>
               <div class="space-y-1.5">
                 ${cmdList.map((cmd, cIdx) => `
@@ -20032,7 +20252,7 @@ Rules:
             </span>
           ` : '')}
 
-          <div class="w-18 h-18 flex items-center justify-center mb-1.5 p-1 bg-slate-50/80 rounded-lg overflow-hidden relative">
+          <div class="w-18 h-18 flex items-center justify-center mb-1.5 p-1 bg-slate-50/80 rounded-lg overflow-hidden relative" data-portal-kw="${(isStory || c.url) ? '' : escapeHtmlSafe((c.keyWord || c.word || '').trim())}">
             ${c.url ? `
               <img src="${c.url}" alt="${c.word}" class="w-full h-full object-contain" onerror="if(${isStory ? 'true' : 'false'} && !this.dataset.retried){this.dataset.retried='1';const u=this.getAttribute('src')||'';this.src=u.startsWith('/')?u.slice(1):('/'+u);return;}this.onerror=null; this.parentElement.innerHTML='<span class=\\'text-2xl\\'>${c.emoji || (isStory ? '📖' : (isSentence ? '📝' : '🎯'))}</span>';">
             ` : `
@@ -20061,6 +20281,32 @@ Rules:
           Symbols licensed under CC BY-SA 4.0 by Mulberry Symbols (mulberrysymbols.org)
         </div>
       `;
+
+      // Client-side remote fallback for any portal card that arrived without a pre-resolved URL
+      grid.querySelectorAll('[data-portal-kw]').forEach(async (box) => {
+        if (box.querySelector('img')) return;
+        const kw = (box.getAttribute('data-portal-kw') || '').toLowerCase().trim().replace(/[^a-z0-9\s_-]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!kw || typeof fetch !== 'function') return;
+        const firstWord = (typeof findKeyContentWord === 'function' ? findKeyContentWord(kw) : kw) || kw;
+        const candidateSlug = firstWord.replace(/\s+/g, '_');
+        const mulberryUrl = (typeof getMulberrySymbolUrl === 'function') ? getMulberrySymbolUrl(candidateSlug) : `https://cdn.jsdelivr.net/gh/mulberrysymbols/mulberry-symbols@master/EN/${encodeURIComponent(candidateSlug)}.svg`;
+        try {
+          const headRes = await fetch(mulberryUrl, { method: 'HEAD' });
+          if (headRes && headRes.ok) {
+            box.innerHTML = `<img src="${mulberryUrl}" alt="${escapeHtmlSafe(firstWord)}" class="w-full h-full object-contain" />`;
+            return;
+          }
+        } catch (_) {}
+        try {
+          const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(firstWord)}&gsrlimit=1&prop=pageimages&pithumbsize=300&format=json&origin=*`);
+          const data = wikiRes && wikiRes.ok ? await wikiRes.json() : null;
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          const thumb = pages[0] && pages[0].thumbnail && pages[0].thumbnail.source ? pages[0].thumbnail.source : null;
+          if (thumb) {
+            box.innerHTML = `<img src="${thumb}" alt="${escapeHtmlSafe(firstWord)}" class="w-full h-full object-contain" />`;
+          }
+        } catch (_) {}
+      });
     }
 
     function switchPortalLanguage(lang) {
@@ -20446,22 +20692,55 @@ Rules:
         return Boolean(prefix && isCategoryHeadingOnly(prefix));
       };
 
+      const isFluencyCueContinuationRe = /\b(?:easy\s+onset|gentle\s+onset|soft\s+onset|light\s+(?:articulatory\s+)?contact|speech\s+pacing|pacing|smooth\s+speech|one\s+breath|breath\s+(?:control|support)|diaphragmatic|pull[\s-]out|cancellation|preparatory\s+set|continuous\s+phonation)\b/i;
+      const isVoiceCueContinuationRe = /\b(?:diaphragmatic\s+breathing|shoulder\s+relaxation|posture|resonant\s+hum(?:ming)?|pitch\s+glide|gentle\s+hum|vocal\s+hygiene|hydration|easy\s+vowel)\b/i;
+      const newGoalSignalRe = /\b(?:voice(?:\s+therapy)?|vocal|vowel\s+prolongation|fluency|stammer(?:ing)?|stutter(?:ing)?|articulation|phonology|minimal\s+pair|stopping|fronting|gliding|cluster|command|receptive|story|narrative|sentence|phrase|words?|sound\s*\/[a-z]+\/)\b/i;
+      const extractLineSounds = (txt) => Array.from(new Set(String(txt || '').toLowerCase().match(/\/[a-z]+\//g) || []));
+
+      const shouldStartNewGoalLine = (prev, line) => {
+        if (isExplicitGoalStart(line) || hasCategoryHeadingPrefix(line) || isCategoryHeadingOnly(line)) return true;
+        if (/[:;\-–,]$/.test(prev) || isCategoryHeadingOnly(prev)) return false;
+        if (/\b(?:and|or|with|using|for|of|to|in|on)\s*$/i.test(prev)) return false;
+
+        const prevSounds = extractLineSounds(prev);
+        const lineSounds = extractLineSounds(line);
+        if (prevSounds.length > 0 && lineSounds.length > 0 && prevSounds.join('|') !== lineSounds.join('|')) return true;
+
+        const prevIsStory = /\b(?:story|narrative|kahani|retell)\b/i.test(prev) || isStoryOrNarrative(prev);
+        const lineCommaCount = line.split(',').filter(x => x.trim().length > 0).length;
+        if (prevIsStory && lineCommaCount < 2 && !/\b(?:voice|vocal|fluency|stammer|stutter|phono|minimal\s+pair|command|receptive|prolongation)\b/i.test(line)) {
+          return false;
+        }
+
+        const prevClosedByPunct = /[.!?]$/.test(prev);
+        const prevIsFluency = /\b(?:fluency|stutter(?:ing)?|stammer(?:ing)?|dysfluen)\b/i.test(prev) || isFluencyCueContinuationRe.test(prev);
+        const prevIsVoice = /\b(?:voice|vocal|vowel\s+prolongation|humming|glottal)\b/i.test(prev);
+        if (prevIsFluency && isFluencyCueContinuationRe.test(line) && !isVoiceCueContinuationRe.test(line) && lineSounds.length === 0 && !/\b(?:voice|vocal|vowel|target\s+words?|words|phrases?|sentences?|story|commands?)\b/i.test(line)) {
+          return false;
+        }
+        if (prevIsVoice && isVoiceCueContinuationRe.test(line) && (prevSounds.length === 0 || lineSounds.length === 0 || prevSounds.join('|') === lineSounds.join('|'))) {
+          return false;
+        }
+
+        const prevHasCompleteBody = prevClosedByPunct || prev.includes(':') || prevSounds.length > 0 || prev.includes(',') ||
+          (prevIsFluency && !isFluencyCueContinuationRe.test(line));
+        const lineLooksLikeGoalOrList = lineCommaCount >= 2 || lineSounds.length > 0 || /[.!?]$/.test(line) || newGoalSignalRe.test(line);
+        return prevHasCompleteBody && lineLooksLikeGoalOrList;
+      };
+
       const groupedGoalLines = [];
       for (const line of rawLines) {
         if (groupedGoalLines.length === 0) {
           groupedGoalLines.push(line);
+        } else if (shouldStartNewGoalLine(groupedGoalLines[groupedGoalLines.length - 1], line)) {
+          groupedGoalLines.push(line);
         } else {
-          const isNewGoal = isExplicitGoalStart(line) || hasCategoryHeadingPrefix(line) || isCategoryHeadingOnly(line);
-          if (isNewGoal) {
-            groupedGoalLines.push(line);
+          const lastIdx = groupedGoalLines.length - 1;
+          const prev = groupedGoalLines[lastIdx];
+          if (/[:;\-–]$/.test(prev)) {
+            groupedGoalLines[lastIdx] = `${prev} ${line}`;
           } else {
-            const lastIdx = groupedGoalLines.length - 1;
-            const prev = groupedGoalLines[lastIdx];
-            if (/[:;\-–]$/.test(prev)) {
-              groupedGoalLines[lastIdx] = `${prev} ${line}`;
-            } else {
-              groupedGoalLines[lastIdx] = `${prev}, ${line}`;
-            }
+            groupedGoalLines[lastIdx] = `${prev}, ${line}`;
           }
         }
       }
@@ -20549,9 +20828,9 @@ Rules:
         const cleanHead = domainHead.replace(/^\s*(?:goal|target)\s*\d+[:\.\-]?\s*/i, '').replace(/^\d+[\.\)]\s*/, '').trim();
         const lowerHead = cleanHead.toLowerCase();
 
-        // 1. VOICE THERAPY DOMAIN (Strict Priority: Voice, Vocal, Glottal, Humming, Dysphonia, Vowel Prolongation)
-        const isVoiceAnchor = /\b(?:voice|vocal|glottal|dysphon|hoarseness|laryngeal|vocal fold|vocal cord|pitch glide|humming|vowel\s+prolongation|phonatory|sovt)\b/i.test(lowerHead) ||
-                              (/\b(?:voice|vocal|glottal|dysphon|hoarseness|laryngeal|pitch glide|humming|vowel\s+prolongation|phonatory|sovt)\b/i.test(lower) && !/\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?)\b/i.test(lowerHead));
+        // 1. VOICE THERAPY DOMAIN (Strict Priority: Voice, Vocal, Glottal, Humming, Dysphonia, Vowel/Sound Prolongation)
+        const isVoiceAnchor = /(?:\b(?:voice|vocal|glottal|dysphon|hoarseness|laryngeal|vocal fold|vocal cord|pitch glide|humming|vowel\s+prolongation|sound\s+prolongation|prolongation\s+of\s+(?:vowels?|sounds?)|phonatory|sovt)\b|\bprolon[a-z]*\s+of\s+\/[a-z]+\/)/i.test(lowerHead) ||
+                              (/(?:\b(?:voice|vocal|glottal|dysphon|hoarseness|laryngeal|pitch glide|humming|vowel\s+prolongation|sound\s+prolongation|prolongation\s+of\s+(?:vowels?|sounds?)|phonatory|sovt)\b|\bprolon[a-z]*\s+of\s+\/[a-z]+\/)/i.test(lower) && !/\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?)\b/i.test(lowerHead));
 
         // 2. FLUENCY / STAMMERING DOMAIN (Strict Priority: Fluency, Stutter, Stammer)
         const isFluencyAnchor = !isVoiceAnchor && (
@@ -20630,6 +20909,15 @@ Rules:
         const textWithoutScore = cleanSeg.replace(/\s*\(\d+\s*%\)/g, '').trim();
         const parenMatch = textWithoutScore.match(/\(([^)]+)\)/);
 
+        const splitSentenceItems = lowerHead.includes('sentence') || lowerHead.includes('juml') ||
+          (domain === 'language' && modality !== 'written_commands' && !isStoryAnchor);
+        const splitGoalItemsWeb = (raw, allowPeriodSplit = splitSentenceItems) => {
+          const pat = modality === 'written_commands'
+            ? /[,;\n•]+/
+            : (allowPeriodSplit ? /(?<=[.!?])(?:\s+|(?=[A-Z]))|[,;\n]+/ : /[,;\n]+/);
+          return raw.split(pat).map(w => w.trim().replace(/^['".,;()]+|['".,;()]+$/g, '')).filter(w => w && /[a-zA-Z]/.test(w) && !isCategoryHeadingOnly(w));
+        };
+
         if (textWithoutScore.includes(':') || textWithoutScore.includes(';')) {
           const splitChar = textWithoutScore.includes(':') ? ':' : ';';
           const prefix = textWithoutScore.split(splitChar)[0].trim();
@@ -20663,24 +20951,30 @@ Rules:
             title = prefix;
           }
           const rawItems = suffix || prefix;
-          if (modality === 'written_commands') {
-            items = rawItems.split(/[,;\n•]+/).map(w => w.trim().replace(/^['".,;()]+|['".,;()]+$/g, '')).filter(w => w && /[a-zA-Z]/.test(w) && !isCategoryHeadingOnly(w));
-          } else {
-            items = rawItems.split(/[,;\n]+/).map(w => w.trim().replace(/^['".,;()]+|['".,;()]+$/g, '')).filter(w => w && /[a-zA-Z]/.test(w) && !isCategoryHeadingOnly(w));
-          }
+          items = splitGoalItemsWeb(rawItems);
         } else if (parenMatch) {
           const parenContent = parenMatch[1].trim();
           const beforeParen = textWithoutScore.split('(')[0].trim();
           title = (isCategoryHeadingOnly(beforeParen) && parenContent) ? parenContent : (beforeParen || parenContent);
-          if (modality === 'written_commands') {
-            items = parenContent.split(/[,;\n•]+/).map(w => w.trim().replace(/^['".,;()]+|['".,;()]+$/g, '')).filter(w => w && /[a-zA-Z]/.test(w) && !isCategoryHeadingOnly(w));
-          } else {
-            items = parenContent.split(/[,;\n]+/).map(w => w.trim().replace(/^['".,;()]+|['".,;()]+$/g, '')).filter(w => w && /[a-zA-Z]/.test(w) && !isCategoryHeadingOnly(w));
-          }
+          items = splitGoalItemsWeb(parenContent);
         } else {
-          if (!isCategoryHeadingOnly(textWithoutScore) && /[a-zA-Z]/.test(textWithoutScore)) {
-            title = textWithoutScore;
-            items = [textWithoutScore];
+          const trimmedBare = textWithoutScore.replace(/[.!?]+$/, '').trim();
+          const hasInternalSentenceSplit = /[.!?](?:\s+|(?=[A-Z]))/.test(trimmedBare);
+          const splitBareItems = (!isVoiceAnchor && !isFluencyAnchor && !isStoryAnchor && (trimmedBare.includes(',') || trimmedBare.includes(';') || hasInternalSentenceSplit))
+            ? splitGoalItemsWeb(trimmedBare, splitSentenceItems || hasInternalSentenceSplit)
+            : [];
+          if (splitBareItems.length >= 2) {
+            const allPhraseLike = splitBareItems.every(it => { const wc = it.split(/\s+/).filter(Boolean).length; return wc >= 2 && wc <= 4; });
+            const allWordLike = splitBareItems.every(it => it.split(/\s+/).filter(Boolean).length === 1);
+            if (domain === 'articulation' && !textWithoutScore.includes('/')) {
+              if (allPhraseLike) domainLabel = 'Target Phrases';
+              else if (allWordLike) domainLabel = 'Target Words';
+            }
+            title = trimmedBare;
+            items = splitBareItems;
+          } else if (!isCategoryHeadingOnly(textWithoutScore) && /[a-zA-Z]/.test(textWithoutScore)) {
+            title = trimmedBare || textWithoutScore;
+            items = [trimmedBare || textWithoutScore];
           } else {
             title = textWithoutScore;
             items = [];
@@ -20949,10 +21243,11 @@ Rules:
           }).length;
 
           sessGoals.forEach(g => {
-            const isVoice = g.domain === 'voice' || g.modality === 'voice_target' || webVoiceRegex.test(g.title || '') || webVoiceRegex.test(g.fullText || '');
-            const isFluency = !isVoice && (g.domain === 'fluency' || g.modality === 'fluency_strategy' || /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|pacing|easy\s+onset|one\s+breath|breath\s+control|diaphragmatic|smooth\s+speech)\b/i.test(g.title || '') || /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|pacing|easy\s+onset|one\s+breath|breath\s+control|diaphragmatic|smooth\s+speech)\b/i.test(g.fullText || ''));
-            const isPhono = !isVoice && !isFluency && (g.domain === 'phonology' || g.modality === 'minimal_pairs' || detectClinicalTierJS(g.fullText, g.items) === 'phonology');
-            const isRec = !isVoice && !isFluency && !isPhono && (g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title || '') || /command|following|receptive/i.test(g.fullText || ''));
+            const isNonAc = (typeof isWebNonAcousticGoal === 'function') && isWebNonAcousticGoal(g);
+            const isVoice = !isNonAc && (g.domain === 'voice' || g.modality === 'voice_target' || webVoiceRegex.test(g.title || '') || webVoiceRegex.test(g.fullText || ''));
+            const isFluency = !isNonAc && !isVoice && (g.domain === 'fluency' || g.modality === 'fluency_strategy' || /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|pacing|easy\s+onset|one\s+breath|breath\s+control|diaphragmatic|smooth\s+speech)\b/i.test(g.title || '') || /\b(?:fluency|stutter(?:ing|ed|s)?|stammer(?:ing|ed|s)?|pacing|easy\s+onset|one\s+breath|breath\s+control|diaphragmatic|smooth\s+speech)\b/i.test(g.fullText || ''));
+            const isPhono = !isNonAc && !isVoice && !isFluency && (g.domain === 'phonology' || g.modality === 'minimal_pairs' || detectClinicalTierJS(g.fullText, g.items) === 'phonology');
+            const isRec = isNonAc || (!isVoice && !isFluency && !isPhono && (g.domain === 'receptive' || g.modality === 'written_commands' || /command|following|receptive/i.test(g.title || '') || /command|following|receptive/i.test(g.fullText || '')));
             const isLang = !isVoice && !isFluency && !isPhono && !isRec && (g.domain === 'language' || /expressive|vocabulary|naming/i.test(g.title || '') || /expressive|vocabulary|naming/i.test(g.fullText || ''));
 
             const tier = isPhono ? 'phonology'
@@ -20973,8 +21268,14 @@ Rules:
             let rawTitle = g.title || '';
 
             if (isRec) {
-              const is2Step = /two|2-step/i.test(g.title) || /two|2-step/i.test(g.fullText);
-              goalGroupKey = is2Step ? 'receptive_2step' : 'receptive_1step';
+              const isPureCmd = g.isReceptive || g.domain === 'receptive' || g.modality === 'written_commands';
+              if (isPureCmd) {
+                const is2Step = /two|2-step/i.test(g.title) || /two|2-step/i.test(g.fullText);
+                goalGroupKey = is2Step ? 'receptive_2step' : 'receptive_1step';
+              } else {
+                const slug = (g.title || g.domain || 'instruction').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                goalGroupKey = `non_acoustic_${g.domain || 'general'}_${slug}`;
+              }
             } else if (isPhono) {
               const procMatch = (g.title + ' ' + g.fullText).match(/\b(stopping|fronting|gliding|cluster|backing|deaffrication)\b/i);
               const proc = procMatch ? procMatch[1].toLowerCase() : g.title.toLowerCase().replace(/[^a-z0-9]/g, '_');
@@ -20994,7 +21295,7 @@ Rules:
               } else {
                 const specificRaw = ((g.title && !isCategoryHeadingOnly(g.title)) ? g.title : (g.items || []).join(' ')) || g.fullText || '';
                 const cleanedVoiceTarget = specificRaw
-                  .replace(/\b(?:voice\s+therapy|vocal\s+(?:function|hygiene|therapy|exercise)|voice|goal\s*\d+|target\s*\d+)\b/gi, ' ')
+                  .replace(/\b(?:voice\s+therapy|vocal\s+(?:function|hygiene|therapy|exercise)|voice|sound|exercise|practice|drill|goal\s*\d+|target\s*\d+)\b/gi, ' ')
                   .replace(/\//g, '_')
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, '_')
@@ -21488,13 +21789,28 @@ Rules:
     function findMatchingSessionGoal(sessGoals, g) {
       if (!Array.isArray(sessGoals) || sessGoals.length === 0 || !g) return null;
       const normalizeTitle = (s) => (s || '').replace(/\s*\(\d+\s*%\)/g, '').replace(/^['\".,;()]+|['\".,;()]+$/g, '').trim().toLowerCase();
+      const getSounds = (obj) => Array.from(new Set(String(`${obj.title || ''} ${obj.fullText || ''}`).toLowerCase().match(/\/[a-z]+\//g) || [])).sort().join('|');
+      const gSounds = getSounds(g);
+      const hasSoundMismatch = (sg) => {
+        const sgSounds = getSounds(sg);
+        return Boolean(gSounds && sgSounds && gSounds !== sgSounds);
+      };
+
+      if (g.domain === 'voice' && gSounds) {
+        const voiceSoundMatches = sessGoals.filter(sg => sg.domain === 'voice' && getSounds(sg) === gSounds);
+        if (voiceSoundMatches.length === 1) return voiceSoundMatches[0];
+        if (voiceSoundMatches.length > 1) {
+          return voiceSoundMatches.find(sg => sg.goalIndex === g.goalIndex) || voiceSoundMatches[0];
+        }
+      }
+
       const cleanGTitle = normalizeTitle(g.title);
       const gHasItems = Array.isArray(g.items) && g.items.length > 0;
       const gStimKey = gHasItems ? canonicalStimulusSetKeyJS(g.domain || 'word', g.items, g.title) : '';
 
       if (gHasItems) {
         const stimMatches = sessGoals.filter(sg => {
-          if (!Array.isArray(sg.items) || sg.items.length === 0) return false;
+          if (hasSoundMismatch(sg) || !Array.isArray(sg.items) || sg.items.length === 0) return false;
           if (g.domain && sg.domain && g.domain !== sg.domain && !((g.domain === 'language' || g.domain === 'articulation') && (sg.domain === 'language' || sg.domain === 'articulation'))) {
             return false;
           }
@@ -21509,7 +21825,7 @@ Rules:
 
       if (cleanGTitle) {
         const exactMatches = sessGoals.filter(sg => {
-          if (normalizeTitle(sg.title) !== cleanGTitle) return false;
+          if (hasSoundMismatch(sg) || normalizeTitle(sg.title) !== cleanGTitle) return false;
           if (gHasItems && Array.isArray(sg.items) && sg.items.length > 0) {
             return canonicalStimulusSetKeyJS(g.domain || 'word', sg.items, sg.title) === gStimKey;
           }
@@ -21522,7 +21838,7 @@ Rules:
         }
         const partialMatches = sessGoals.filter(sg => {
           const sgt = normalizeTitle(sg.title);
-          if (!sgt || !(sgt.includes(cleanGTitle) || cleanGTitle.includes(sgt))) return false;
+          if (hasSoundMismatch(sg) || !sgt || !(sgt.includes(cleanGTitle) || cleanGTitle.includes(sgt))) return false;
           if (gHasItems && Array.isArray(sg.items) && sg.items.length > 0) {
             return canonicalStimulusSetKeyJS(g.domain || 'word', sg.items, sg.title) === gStimKey;
           }
@@ -21536,12 +21852,12 @@ Rules:
       }
 
       if (g.goalIndex) {
-        const byIndex = sessGoals.find(sg => sg.goalIndex === g.goalIndex && (!g.domain || !sg.domain || sg.domain === g.domain));
+        const byIndex = sessGoals.find(sg => !hasSoundMismatch(sg) && sg.goalIndex === g.goalIndex && (!g.domain || !sg.domain || sg.domain === g.domain));
         if (byIndex) return byIndex;
       }
 
       if (g.domain) {
-        const sameDomain = sessGoals.filter(sg => sg.domain === g.domain);
+        const sameDomain = sessGoals.filter(sg => sg.domain === g.domain && !hasSoundMismatch(sg));
         if (sameDomain.length === 1) return sameDomain[0];
       }
 
@@ -24096,12 +24412,12 @@ Rules:
             ${(sessionGoalsList.length > 0 ? sessionGoalsList.filter(g => g.pct >= 80) : (currentAccPct >= 80 ? [{ goalIndex: 1, title: targetGoal, domain: 'speech', domainEmoji: '🎯', pct: currentAccPct, modality: 'flashcards' }] : [])).length > 0 ? `
               <!-- Mastered Goals & Clinical Achievements (Written Record Form) -->
               <div class="space-y-2 bg-emerald-50/70 border border-emerald-200/90 rounded-xl p-3 shadow-2xs">
-                <div class="flex items-center justify-between pb-1.5 border-b border-emerald-200/70">
-                  <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
-                    <span class="text-emerald-600 text-sm">🏆</span>
-                    <span>Mastered Goals & Clinical Achievements</span>
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-emerald-200/70">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-950 min-w-0">
+                    <span class="text-emerald-600 text-sm shrink-0">🏆</span>
+                    <span class="leading-tight">Mastered Goals & Clinical Achievements</span>
                   </div>
-                  <span class="text-[9.5px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                  <span class="text-[9.5px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
                     ✔ ${(sessionGoalsList.length > 0 ? sessionGoalsList.filter(g => g.pct >= 80) : [{ pct: currentAccPct }]).length} Mastered (≥80%)
                   </span>
                 </div>
